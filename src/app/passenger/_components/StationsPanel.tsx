@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Clock, MapPin } from "lucide-react";
-import { getEta, getTraffic } from "@/lib/api";
+import { getEta, getTraffic, listBuses } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
 import type { EtaRow, Route, Stop, TrafficPoint } from "@/lib/supabase/types";
@@ -19,6 +19,8 @@ export default function StationsPanel() {
   const [traffic, setTraffic] = useState<Record<string, TrafficPoint>>({});
   const [sel, setSel] = useState("");
   const [eta, setEta] = useState<{ key: string; rows: EtaRow[] } | null>(null);
+  const [pinkIds, setPinkIds] = useState<Set<string>>(new Set());
+  useEffect(() => { let alive = true; listBuses().then((bs) => { if (alive) setPinkIds(new Set(bs.filter((b) => b.service === "pink").map((b) => b.id))); }).catch(() => {}); return () => { alive = false; }; }, []);
 
   useEffect(() => {
     let alive = true;
@@ -73,7 +75,7 @@ export default function StationsPanel() {
                   {rows && !rows.length && <p className="text-on-surface-variant">{t("noBusesComing")}</p>}
                   {rows?.map((r) => (
                     <div key={r.bus_id} className="flex items-center justify-between py-1">
-                      <span className="font-semibold">{r.bus_number}<span className="ms-2 font-label text-xs font-normal text-on-surface-variant">{r.stops_away} {t("stops")}</span></span>
+                      <span className="font-semibold">{r.bus_number}{pinkIds.has(r.bus_id) && <span className="ms-1 rounded bg-pink-100 px-1 text-[10px] font-semibold text-pink-800">♀ Pink</span>}<span className="ms-2 font-label text-xs font-normal text-on-surface-variant">{r.stops_away} {t("stops")}</span></span>
                       {r.status === "idle" && r.planned_time
                         ? <span className="flex items-center gap-1 text-on-surface-variant"><Clock className="size-4" />{t("scheduledAt")} {plannedHHMM(r.planned_time)}</span>
                         : <span className="flex items-center gap-1 font-semibold"><Clock className="size-4" />{t("arrivesIn")} {Math.round(r.minutes)} {t("minShort")} · {hhmm(r.eta_time)}<span className={`ms-1 size-2 rounded-full ${DOT[r.level]}`} /></span>}

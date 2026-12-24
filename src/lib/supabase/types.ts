@@ -3,13 +3,13 @@
 export type Role = "passenger" | "conductor" | "driver" | "manager" | "agent";
 
 export interface Profile { id: string; name: string; role: Role; points: number; lang: "en" | "ur"; gender: "female" | "male" | "other" | null }
-export interface Route { id: string; code: string; name: string; color: string; total_km: number | null; free_flow_min: number | null }
+export interface Route { id: string; code: string; name: string; color: string; total_km: number | null; free_flow_min: number | null; pink_service?: boolean }
 export interface Stop { id: string; route_id: string; name: string; lat: number; lng: number; seq: number; km: number | null }
 export interface Bus {
   id: string; number: string; route_id: string; capacity: number; rider_count: number;
   status: "idle" | "running" | "full" | "problem"; current_stop_seq: number;
   lat: number | null; lng: number | null; loc_updated_at: string | null;
-  speed_kmh: number | null; ladies_capacity: number; ladies_count: number; driver_id: string | null; conductor_id: string | null;
+  speed_kmh: number | null; service?: "regular" | "pink"; ladies_capacity: number; ladies_count: number; driver_id: string | null; conductor_id: string | null;
 }
 export interface BusStopTime { bus_id: string; stop_id: string; planned_time: string; reached_at: string | null; departed_at: string | null }
 export interface Trip {

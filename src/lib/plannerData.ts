@@ -12,7 +12,7 @@ export async function loadPlannerBase() {
   const [{ data: rs, error: e1 }, { data: ss, error: e2 }] = await Promise.all([supabase.from("routes").select("*"), supabase.from("stops").select("*").order("seq")]);
   if (e1 || e2) throw new Error((e1 ?? e2)!.message);
   base = {
-    routes: (rs as Route[]).map((r) => ({ id: r.id, code: r.code, name: r.name, color: r.color })),
+    routes: (rs as Route[]).map((r) => ({ id: r.id, code: r.code, name: r.name, color: r.color, pink: !!r.pink_service })),
     stops: (ss as Stop[]).map((s) => ({ id: s.id, routeId: s.route_id, name: s.name, lat: s.lat, lng: s.lng, seq: s.seq, km: s.km == null ? null : Number(s.km), legSeconds: (s as Stop & { leg_seconds?: number | null }).leg_seconds ?? null })),
     at: Date.now(),
   };

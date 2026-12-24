@@ -49,3 +49,10 @@ Mark each line PASS / FAIL and note what you saw. Test in English first, then re
 32. [ ] Conductor adds points for cash: the top-up commission part goes up (1% of the cash).
 33. [ ] Manager > Commissions: conductor and driver rows show From boardings and From top-ups; Mark paid zeroes Pending.
 34. [ ] Add 8 cash riders on one bus with only a couple of digital boardings: the manager Revenue overview flags that bus "review" (needs the Revenue tab from Abdullah; until then it is the API only).
+
+## H. Pink Bus (women only) — routes R1, R2, R3, R9, R10
+35. [ ] Conductor selects **PBS-1003P** (R10) or **PBS-0902P** (R9): the bus list shows ♀ and a pink "Pink Bus: women only" banner appears.
+36. [ ] Scan a passenger whose profile is **Female**: boards normally.
+37. [ ] Scan a passenger whose profile is Male or not set: red warning, Board button disabled; nothing is charged. (The database refuses it too.)
+38. [ ] The same passenger boards the regular bus **PBS-1002** (R10) or **PBS-0901** (R9) normally.
+39. [ ] Passenger Home > Stations: pink buses show a "♀ Pink" tag. Journey planner: legs on R1/R2/R3/R9/R10 say "Pink Bus (women only) also runs on this route". Manager map: pink buses are pink dots.

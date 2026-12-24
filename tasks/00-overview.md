@@ -144,3 +144,6 @@ Why would the crew want the app? Read `docs/INCENTIVES.md`. Built: a commission 
 
 ## Production URL
 https://safar-sathi.muhammadtahasattar.com (Vercel project safar-saathi, `main` branch). Backup: https://safar-saathi-tahas-projects-7bca5b4c.vercel.app. Preview of `develop`: https://safar-saathi-git-develop-tahas-projects-7bca5b4c.vercel.app. DNS for the subdomain is a CNAME in Cloudflare (DNS only, grey cloud).
+
+## v6: Pink Bus (women only)
+Routes marked "Pink Bus" on the Think map (R1, R2, R3, R9, R10) run women-only buses next to regular ones. `buses.service` = regular | pink, `routes.pink_service`. Trigger `enforce_pink_bus` refuses a trip on a pink bus unless the passenger's profile gender is female (before any charge). Demo buses: PBS-1003P (R10, pink), PBS-0901 (R9, regular), PBS-0902P (R9, pink). UI: crew banner + warning + disabled Board, ♀ Pink tags in stations/crowd meter, planner leg note, pink dots on the manager map. Gender is self-declared in the profile, so the conductor's eyes remain the real check.

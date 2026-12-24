@@ -63,7 +63,7 @@ export default function LiveMap({ buses, routes, stops, roads, sosTrips, profile
   }
   for (const b of buses) if (b.lat != null && b.lng != null && shown.some((r) => r.id === b.route_id)) {
     const p = Math.round((100 * b.rider_count) / b.capacity);
-    markers.push({ id: b.id, lat: b.lat, lng: b.lng, color: p >= 90 ? "#dc2626" : p >= 40 ? "#f59e0b" : "#16a34a", label: `${b.number} · ${p}%${b.speed_kmh != null ? ` · ${Math.round(Number(b.speed_kmh))} km/h` : ""}` });
+    markers.push({ id: b.id, lat: b.lat, lng: b.lng, color: b.service === "pink" ? "#db2777" : p >= 90 ? "#dc2626" : p >= 40 ? "#f59e0b" : "#16a34a", label: `${b.service === "pink" ? "♀ " : ""}${b.number} · ${p}%${b.speed_kmh != null ? ` · ${Math.round(Number(b.speed_kmh))} km/h` : ""}` });
   }
   for (const r of roads) markers.push({ id: `road-${r.id}`, lat: r.lat, lng: r.lng, color: "#7c3aed", label: `${t("roadCut")}: ${r.kind}` });
   for (const tr of sosTrips) {

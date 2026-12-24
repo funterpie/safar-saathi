@@ -68,6 +68,7 @@ const dict = {
     // crew earnings (answer to "why would the crew want this app")
     earnedToday: "Earned today", fromBoardings: "From boardings", fromTopups: "From top-ups", crewEarningsNote: "Paid by the operator: 3% of every digital fare on your bus (driver 1%), plus commission on points you load.",
     voiceHeard: "Heard (check, then send)",
+    pinkBusBanner: "Pink Bus: women only", pinkNotAllowed: "This passenger cannot board a Pink Bus (women only). Ask her to set Female in her profile, or board a regular bus.", pinkOnRoute: "Pink Bus (women only) also runs on this route",
     noHistory: "Nothing yet", fare: "Fare", bonus: "Bonus", topup: "Top-up", rateDestination: "How safe is your stop?", saved: "Saved", yourQr: "Show this to the conductor", yourCode: "Your code (backup)",
     // redesigned passenger UI
     navHome: "Home", navQr: "My QR", navTrip: "Trip", navWallet: "Wallet", navSafety: "Safety",
@@ -149,6 +150,7 @@ const dict = {
     planWait: "اگلی بس تقریباً", planWaitLive: "اگلی بس (لائیو)", planWalk: "پیدل چلیں", planChangeAt: "بس بدلیں", planWalkToStop: "پیدل جائیں", planLiveNote: "لائیو ڈیٹا استعمال ہوا", planTyp: "جہاں لائیو بس معلوم نہیں وہاں عام انتظار کا وقت لیا گیا ہے۔", planTickets: "ہر بس کا الگ ٹکٹ ہے۔",
     earnedToday: "آج کی کمائی", fromBoardings: "سواریوں سے", fromTopups: "ٹاپ اپ سے", crewEarningsNote: "آپریٹر کی طرف سے ادائیگی: آپ کی بس کے ہر ڈیجیٹل کرایے کا 3% (ڈرائیور کا 1%)، اور آپ کے ڈالے گئے پوائنٹس پر کمیشن۔",
     voiceHeard: "سنا گیا (دیکھ لیں، پھر بھیجیں)",
+    pinkBusBanner: "پنک بس: صرف خواتین کے لیے", pinkNotAllowed: "یہ مسافر پنک بس (صرف خواتین) میں سوار نہیں ہو سکتا۔ خاتون ہوں تو پروفائل میں Female منتخب کریں، ورنہ عام بس لیں۔", pinkOnRoute: "اس روٹ پر پنک بس (صرف خواتین) بھی چلتی ہے",
     noHistory: "ابھی کچھ نہیں", fare: "کرایہ", bonus: "بونس", topup: "ٹاپ اپ", rateDestination: "آپ کا اسٹاپ کتنا محفوظ ہے؟", saved: "محفوظ ہو گیا", yourQr: "یہ کنڈکٹر کو دکھائیں", yourCode: "آپ کا کوڈ (بیک اپ)",
     navHome: "ہوم", navQr: "میرا کیو آر", navTrip: "سفر", navWallet: "والیٹ", navSafety: "حفاظت",
     goodMorning: "صبح بخیر", goodAfternoon: "سہ پہر بخیر", goodEvening: "شام بخیر",

@@ -148,7 +148,7 @@ export default function CrewPage() {
           <div>
             <p className="font-label text-[10px] uppercase text-on-surface-variant">{t("assignedBus")}</p>
             <select value={busId} onChange={(e) => setBusId(e.target.value)} className="rounded-md border border-outline-variant bg-surface px-2 py-1 font-headline text-sm font-semibold" aria-label={t("selectBus")}>
-              {buses.map((b) => <option key={b.id} value={b.id}>{b.number}</option>)}
+              {buses.map((b) => <option key={b.id} value={b.id}>{b.number}{b.service === "pink" ? " ♀" : ""}</option>)}
             </select>
           </div>
         </div>
@@ -208,6 +208,8 @@ export default function CrewPage() {
               </div>
             )}
 
+            {bus?.service === "pink" && <p className="rounded-xl bg-pink-600 p-3 text-center font-headline font-bold text-white">♀ {t("pinkBusBanner")}</p>}
+            {who && pending && bus?.service === "pink" && who.gender !== "female" && <p className="rounded-xl bg-error-container p-3 text-sm font-semibold text-on-error-container">{t("pinkNotAllowed")}</p>}
             {who && pending && (
               <div className="mt-3 rounded-lg border border-error/30 bg-error-container/40 p-3">
                 <p className="mb-2 font-label text-[10px] font-bold uppercase text-on-error-container">{t("reportPassenger")}</p>
@@ -245,7 +247,7 @@ export default function CrewPage() {
                 {quote ? (
                   <p className="rounded-lg bg-surface p-2 text-center font-headline font-bold">{t("distanceFare")} · {quote.km} {t("km")} — {t("rs")} {quote.pkr} · {quote.points} PTS</p>
                 ) : quoteRes?.key === qkey && quoteRes.err ? <p className="text-sm text-error">{quoteRes.err}</p> : null}
-                <button className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-success font-headline font-semibold text-on-success" disabled={!quote} onClick={doBoard}>
+                <button className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-success font-headline font-semibold text-on-success" disabled={!quote || (bus?.service === "pink" && who?.gender !== "female")} onClick={doBoard}>
                   <QrCode className="size-5" />{t("board")} · -{quote?.points ?? ""} PTS
                 </button>
               </div>

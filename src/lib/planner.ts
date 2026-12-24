@@ -10,7 +10,7 @@
 //  - Fare: every boarding is a separate ticket, priced by the distance travelled on that bus (<= shortKm: short fare, else long fare).
 //    (Assumption: no through-ticketing between buses.)
 
-export interface PRoute { id: string; code: string; name: string; color: string }
+export interface PRoute { id: string; code: string; name: string; color: string; pink?: boolean }   // pink: route also runs women-only Pink Buses
 export interface PStop { id: string; routeId: string; name: string; lat: number; lng: number; seq: number; km: number | null; legSeconds: number | null }
 export interface FareConfig { pkrPerPoint: number; shortKm: number; shortFarePkr: number; longFarePkr: number }
 
@@ -29,7 +29,7 @@ export interface PlannerOptions {
 export type Leg =
   | { kind: "walk"; fromName: string; toName: string; meters: number; minutes: number; why: "start" | "transfer" | "end" }
   | { kind: "wait"; minutes: number; routeCode: string; atName: string; live: boolean }
-  | { kind: "ride"; routeId: string; routeCode: string; routeName: string; color: string; fromStop: PStop; toStop: PStop; stops: string[]; stopsCount: number; minutes: number; km: number; farePkr: number; points: number };
+  | { kind: "ride"; routeId: string; routeCode: string; routeName: string; color: string; pink?: boolean; fromStop: PStop; toStop: PStop; stops: string[]; stopsCount: number; minutes: number; km: number; farePkr: number; points: number };
 
 export interface Itinerary {
   legs: Leg[]; totalMinutes: number; rideMinutes: number; waitMinutes: number; walkMinutes: number;
@@ -159,7 +159,7 @@ function toItinerary(net: Network, sol: Sol, origins: { stop: PStop; meters: num
   if (startMeters > 30) legs.push({ kind: "walk", fromName: "your location", toName: firstStop.name, meters: Math.round(startMeters), minutes: Math.round(startMeters / o.walkMetersPerMin), why: "start" });
   for (let i = 1; i < sol.path.length; i++) {
     const { state, edge } = sol.path[i]; const [id] = state.split("|"); const s = net.stops.get(id)!; const route = net.routes.get(s.routeId)!;
-    if (edge.type === "board") { flush(); boarded++; const live = boarded === 1 && o.liveWaitMin?.[s.routeId] != null; legs.push({ kind: "wait", minutes: Math.max(1, Math.round(edge.seconds / 60)), routeCode: route.code, atName: s.name, live }); cur = { kind: "ride", routeId: route.id, routeCode: route.code, routeName: route.name, color: route.color, fromStop: s, toStop: s, stops: [], stopsCount: 0, minutes: 0, km: 0, farePkr: 0, points: 0 }; }
+    if (edge.type === "board") { flush(); boarded++; const live = boarded === 1 && o.liveWaitMin?.[s.routeId] != null; legs.push({ kind: "wait", minutes: Math.max(1, Math.round(edge.seconds / 60)), routeCode: route.code, atName: s.name, live }); cur = { kind: "ride", routeId: route.id, routeCode: route.code, routeName: route.name, color: route.color, pink: route.pink, fromStop: s, toStop: s, stops: [], stopsCount: 0, minutes: 0, km: 0, farePkr: 0, points: 0 }; }
     else if (edge.type === "ride" && cur) { cur.toStop = s; cur.stopsCount++; cur.minutes += edge.seconds / 60; cur.stops.push(s.name); }
     else if (edge.type === "alight") flush();
     else if (edge.type === "walk") { flush(); legs.push({ kind: "walk", fromName: net.stops.get(edge.from!)!.name, toName: s.name, meters: Math.round(edge.meters ?? 0), minutes: Math.max(1, Math.round((edge.seconds ?? 0) / 60)), why: "transfer" }); walkRide += 1; }

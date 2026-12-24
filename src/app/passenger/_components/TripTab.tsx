@@ -189,7 +189,7 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
                   return (
                     <div key={b.id}>
                       <div className="flex items-center justify-between text-sm">
-                        <span className="font-semibold">{b.number}</span>
+                        <span className="font-semibold">{b.number}{b.service === "pink" && <span className="ms-1 rounded bg-pink-100 px-1 text-[10px] text-pink-800">♀ Pink</span>}</span>
                         <span>{lv.l} · {b.rider_count}/{b.capacity}</span>
                       </div>
                       <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface-container-high"><div className={`h-full ${lv.c}`} style={{ width: `${Math.min(p, 100)}%` }} /></div>
