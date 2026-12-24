@@ -6,7 +6,7 @@ import { supabase } from "./supabase/client";
 import type { Profile, Role } from "./supabase/types";
 
 export const HOME_FOR_ROLE: Record<Role, string> = {
-  passenger: "/passenger", agent: "/passenger", conductor: "/crew", driver: "/crew", manager: "/manager",
+  passenger: "/passenger", agent: "/agent", conductor: "/crew", driver: "/crew", manager: "/manager",
 };
 
 /** Current user's profile. `loading` is true until the first answer; `profile` is null when signed out. */

@@ -8,7 +8,7 @@ import LanguageToggle from "@/components/ui/LanguageToggle";
 
 const DEMO = [
   ["Passenger", "passenger@demo.test"], ["Passenger 2", "passenger2@demo.test"],
-  ["Conductor", "conductor@demo.test"], ["Driver", "driver@demo.test"], ["Manager", "manager@demo.test"],
+  ["Agent (cash top-up)", "agent@demo.test"], ["Conductor", "conductor@demo.test"], ["Driver", "driver@demo.test"], ["Manager", "manager@demo.test"],
 ];
 
 export default function LoginPage() {
