@@ -39,6 +39,10 @@ export interface StopSafety { stop_id: string; avg_rating: number; votes: number
 /** 1 point = Rs pkr_per_point (default 80). Up to short_km: short fare, beyond: long fare. */
 export interface FareConfig { pkr_per_point: number; short_km: number; short_fare_pkr: number; long_fare_pkr: number; empty_bus_bonus_points: number; empty_bus_threshold_pct: number }
 export interface FareQuote { km: number; pkr: number; points: number; pickup: string; drop: string }
-export interface AgentTopUpResult { passenger: string; points_added: number; pkr: number; balance: number }
+export interface AgentTopUpResult { passenger: string; points_added: number; pkr: number; balance: number; commission_pkr: number }
 export interface PassengerLookup { id: string; name: string; points: number; gender: string | null }
 export interface TrafficPoint { stop_id: string; stop_name: string; seq: number; avg_kmh: number; samples: number; level: "free" | "slow" | "jam"; source: "live" | "estimate" }
+export interface QrToken { token: string; expires_at: string }
+export interface EtaRow { bus_id: string; bus_number: string; status: string; stops_away: number; minutes: number; eta_time: string; planned_time: string | null; level: "free" | "slow" | "jam"; source: "live" | "estimate" }
+export interface CommissionSummary { today_pkr: number; today_count: number; pending_pkr: number; total_pkr: number }
+export interface CommissionRow { earner_id: string; earner_name: string; role: string; topups: number; topup_pkr: number; commission_pkr: number; pending_pkr: number }

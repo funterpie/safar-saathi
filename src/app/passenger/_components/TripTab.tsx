@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { endTrip, fileComplaint, getStopSafety, listBuses, onTableChange, rateStopSafety, triggerSos, updateTripLocation } from "@/lib/api";
+import { endTrip, fileComplaint, getEta, getStopSafety, listBuses, onTableChange, rateStopSafety, triggerSos, updateTripLocation } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
 import type { Bus, ComplaintCategory, Route, Stop, Trip } from "@/lib/supabase/types";
@@ -18,6 +18,7 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
   const [buses, setBuses] = useState<Bus[]>([]);
   const [routes, setRoutes] = useState<Route[]>([]);
   const [dest, setDest] = useState<Stop | null>(null);
+  const [eta, setEta] = useState<{ minutes: number; time: string; source: string } | null>(null);
   const [safety, setSafety] = useState<Record<string, { avg: number; votes: number }>>({});
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [sharing, setSharing] = useState(false);
@@ -42,13 +43,15 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
     if (cur?.destination_stop_id) {
       const { data } = await supabase.from("stops").select("*").eq("id", cur.destination_stop_id).single();
       setDest((data as Stop) ?? null);
-    } else setDest(null);
+      getEta(cur.destination_stop_id).then((rows) => { const r = rows.find((x) => x.bus_id === cur.bus_id); setEta(r ? { minutes: r.minutes, time: r.eta_time, source: r.source } : null); }).catch(() => setEta(null));
+    } else { setDest(null); setEta(null); }
   }, []);
 
   useEffect(() => {
     const first = setTimeout(load, 0);
     const offs = [onTableChange("trips", load), onTableChange("buses", load)];
-    return () => { clearTimeout(first); offs.forEach((f) => f()); };
+    const iv = setInterval(load, 30000);
+    return () => { clearTimeout(first); clearInterval(iv); offs.forEach((f) => f()); };
   }, [load]);
 
   // share rider location with the family link every 15 s while sharing is on and the page is open
@@ -124,6 +127,7 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
             <div className="text-end"><p className="text-sm text-slate-500">{t("fare")}</p><p className="text-3xl font-bold">{t("rs")} {trip.fare_pkr ?? ""}</p><p className="text-xs text-slate-500">{trip.fare} {t("pts")}{trip.distance_km != null ? ` · ${trip.distance_km} ${t("km")}` : ""}</p></div>
           </div>
           {dest && <p className="text-slate-600">→ {dest.name}</p>}
+          {eta && <p className="rounded-lg bg-blue-50 p-2 text-sm font-medium text-blue-900">{t("tripArrival")} {new Date(eta.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ({t("arrivesIn")} {Math.round(eta.minutes)} {t("minShort")}{eta.source === "estimate" ? ", " + t("estimate") : ""})</p>}
 
           <button onClick={whatsapp} className="min-h-12 rounded-xl bg-green-600 font-semibold text-white active:scale-95">{t("sendToContact")}</button>
           <label className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">

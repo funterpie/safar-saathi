@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bus, Home, LogOut, QrCode, Shield, User, Wallet } from "lucide-react";
-import { signOut } from "@/lib/api";
+import { onTableChange, signOut } from "@/lib/api";
 import { useRequireRole } from "@/lib/useProfile";
 import { setLang, useT, type Key } from "@/lib/i18n";
 import HomeTab from "./_components/HomeTab";
@@ -25,10 +25,18 @@ const NAV: { id: Tab; icon: "home" | "qr_code_2" | "directions_bus" | "account_b
 export default function PassengerPage() {
   const router = useRouter();
   const { t, lang } = useT();
-  const { profile, ready, refresh } = useRequireRole(["passenger", "agent"]);
+  const { profile, ready, refresh } = useRequireRole(["passenger"]);
   const [tab, setTab] = useState<Tab>("home");
   const [profileOpen, setProfileOpen] = useState(false);
   const [key, setKey] = useState(0);
+
+  // live: balance and history update the moment the conductor scans or an agent adds points
+  useEffect(() => {
+    if (!ready) return;
+    const offs = [onTableChange("profiles", () => refresh()), onTableChange("point_entries", () => setKey((k) => k + 1))];
+    return () => offs.forEach((f) => f());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
 
   if (!ready || !profile) return <main className="mx-auto max-w-md p-4"><div className="h-40 animate-pulse rounded-2xl bg-surface-container" /></main>;
 
