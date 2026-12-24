@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
 import type { Bus as BusT, Profile, Route, Trip } from "@/lib/supabase/types";
 import StationsPanel from "./StationsPanel";
+import JourneyPlanner from "./JourneyPlanner";
 
 export default function HomeTab({ profile, onGoTab }: { profile: Profile; onGoTab: (t: "qr" | "safety" | "trip") => void }) {
   const { t } = useT();
@@ -77,6 +78,8 @@ export default function HomeTab({ profile, onGoTab }: { profile: Profile; onGoTa
           {pct(emptiest) < 40 && <p className="mt-2 font-label text-xs text-success">+0.25 {t("bonusPoint")} · {t("ladiesSeats")}: {emptiest.ladies_capacity - emptiest.ladies_count}</p>}
         </section>
       )}
+
+      <JourneyPlanner />
 
       <StationsPanel />
 

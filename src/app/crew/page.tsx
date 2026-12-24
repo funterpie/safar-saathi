@@ -39,7 +39,7 @@ export default function CrewPage() {
   const [tag, setTag] = useState("other");
   const [roadKind, setRoadKind] = useState<RoadKind>("water");
   const [roadNote, setRoadNote] = useState("");
-  const [sharing, setSharing] = useState(false);
+  const [sharing, setSharing] = useState(true); // the bus location is what families and ETA depend on: on by default
   const lastScan = useRef("");
 
   const bus = buses.find((b) => b.id === busId);

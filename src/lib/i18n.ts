@@ -55,6 +55,14 @@ const dict = {
     stationsTitle: "Stations and arrival times", chooseStation: "Tap a station to see when buses arrive", arrivesIn: "in", minShort: "min", scheduledAt: "Scheduled", noBusesComing: "No bus is heading here right now",
     etaNote: "Arrival times use live bus speeds when available, otherwise a time-of-day estimate.", tripArrival: "Arrives about", commissionToday: "Commission today", commissionPending: "Pending payout", topupHere: "Add points (cash received)",
     mCommissions: "Commissions", markPaid: "Mark paid", payoutDone: "Marked as paid", commissionNote: "Agents earn 2% and conductors 1% of the cash they load. Pay out outside the app, then mark paid.", earner: "Name", topupsCount: "Top-ups", moneyLoaded: "Loaded (Rs)", earned: "Earned (Rs)", pending: "Pending (Rs)",
+    // family view (added by Taha)
+    arrivesAt: "Expected at", headingTo: "Heading to", nextStopLabel: "Next stop", routeProgress: "Along the route", busNotUpdating: "The bus has not sent its location for a while. Last seen",
+    openInMaps: "Open bus location in Google Maps", passedDest: "The bus has passed the destination stop", etaLiveTraffic: "live traffic", etaEstimated: "estimated", onTimeFree: "Roads flowing", slowTraffic: "Slow traffic", heavyJam: "Heavy jam",
+    tellFamilyArrived: "Tell family I arrived", arrivedMsg: "I have reached safely.", speedNow: "Speed now", kmh: "km/h", riderSharing: "Rider is also sharing their phone location",
+    // journey planner (added by Taha)
+    planTitle: "Where to?", planFrom: "From", planTo: "To", useMyLocation: "My location", findRoute: "Find the best way", planSearching: "Planning your trip...", planNoRoute: "No way found between these places with the routes we know yet.",
+    planFastest: "Fastest", planFewest: "Fewest changes", planCheapest: "Cheapest", planChanges: "changes", planChange: "change", planTotal: "Total", planArrive: "Arrive about", planTake: "Take", planFromTo: "from", planTo2: "to", planStopsWord: "stops",
+    planWait: "Next bus in about", planWaitLive: "Next bus (live) in", planWalk: "Walk", planChangeAt: "Change buses at", planWalkToStop: "Walk to", planLiveNote: "Live data used for", planTyp: "Waiting time is typical where no live bus is known.", planTickets: "Each bus is a separate ticket.",
     noHistory: "Nothing yet", fare: "Fare", bonus: "Bonus", topup: "Top-up", rateDestination: "How safe is your stop?", saved: "Saved", yourQr: "Show this to the conductor", yourCode: "Your code (backup)",
     // redesigned passenger UI
     navHome: "Home", navQr: "My QR", navTrip: "Trip", navWallet: "Wallet", navSafety: "Safety",
@@ -126,6 +134,12 @@ const dict = {
     stationsTitle: "اسٹیشن اور آمد کا وقت", chooseStation: "بس کا وقت دیکھنے کے لیے اسٹیشن پر ٹیپ کریں", arrivesIn: "میں", minShort: "منٹ", scheduledAt: "مقررہ وقت", noBusesComing: "ابھی کوئی بس یہاں نہیں آ رہی",
     etaNote: "آمد کا وقت دستیاب ہو تو بسوں کی لائیو رفتار سے، ورنہ دن کے وقت کے اندازے سے نکالا جاتا ہے۔", tripArrival: "تقریباً پہنچیں گے", commissionToday: "آج کا کمیشن", commissionPending: "باقی ادائیگی", topupHere: "پوائنٹس ڈالیں (نقد وصول)",
     mCommissions: "کمیشن", markPaid: "ادا شدہ", payoutDone: "ادا شدہ لکھ دیا", commissionNote: "ایجنٹ 2% اور کنڈکٹر 1% کماتے ہیں۔ ادائیگی ایپ سے باہر کریں، پھر ادا شدہ لکھیں۔", earner: "نام", topupsCount: "ٹاپ اپ", moneyLoaded: "لوڈ شدہ (روپے)", earned: "کمائی (روپے)", pending: "باقی (روپے)",
+    arrivesAt: "متوقع وقت", headingTo: "منزل", nextStopLabel: "اگلا اسٹاپ", routeProgress: "روٹ پر سفر", busNotUpdating: "بس نے کچھ دیر سے اپنی لوکیشن نہیں بھیجی۔ آخری بار",
+    openInMaps: "بس کی لوکیشن گوگل میپس میں کھولیں", passedDest: "بس منزل کا اسٹاپ گزر چکی ہے", etaLiveTraffic: "لائیو ٹریفک", etaEstimated: "اندازاً", onTimeFree: "سڑکیں رواں ہیں", slowTraffic: "ٹریفک سست", heavyJam: "شدید جام",
+    tellFamilyArrived: "گھر والوں کو بتائیں پہنچ گیا", arrivedMsg: "میں خیریت سے پہنچ گیا ہوں۔", speedNow: "موجودہ رفتار", kmh: "کلومیٹر/گھنٹہ", riderSharing: "مسافر اپنے فون کی لوکیشن بھی شیئر کر رہا ہے",
+    planTitle: "کہاں جانا ہے؟", planFrom: "سے", planTo: "تک", useMyLocation: "میری لوکیشن", findRoute: "بہترین راستہ ڈھونڈیں", planSearching: "آپ کا سفر ترتیب دیا جا رہا ہے...", planNoRoute: "ہمارے موجودہ روٹس میں ان جگہوں کے درمیان راستہ نہیں ملا۔",
+    planFastest: "سب سے تیز", planFewest: "کم سے کم تبدیلی", planCheapest: "سب سے سستا", planChanges: "تبدیلیاں", planChange: "تبدیلی", planTotal: "کل", planArrive: "تقریباً پہنچیں گے", planTake: "بس لیں", planFromTo: "سے", planTo2: "تک", planStopsWord: "اسٹاپ",
+    planWait: "اگلی بس تقریباً", planWaitLive: "اگلی بس (لائیو)", planWalk: "پیدل چلیں", planChangeAt: "بس بدلیں", planWalkToStop: "پیدل جائیں", planLiveNote: "لائیو ڈیٹا استعمال ہوا", planTyp: "جہاں لائیو بس معلوم نہیں وہاں عام انتظار کا وقت لیا گیا ہے۔", planTickets: "ہر بس کا الگ ٹکٹ ہے۔",
     noHistory: "ابھی کچھ نہیں", fare: "کرایہ", bonus: "بونس", topup: "ٹاپ اپ", rateDestination: "آپ کا اسٹاپ کتنا محفوظ ہے؟", saved: "محفوظ ہو گیا", yourQr: "یہ کنڈکٹر کو دکھائیں", yourCode: "آپ کا کوڈ (بیک اپ)",
     navHome: "ہوم", navQr: "میرا کیو آر", navTrip: "سفر", navWallet: "والیٹ", navSafety: "حفاظت",
     goodMorning: "صبح بخیر", goodAfternoon: "سہ پہر بخیر", goodEvening: "شام بخیر",

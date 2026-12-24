@@ -32,6 +32,8 @@ export interface PublicTrip {
   ended: boolean; bus_number: string; route_code: string; sos?: boolean;
   rider_lat?: number | null; rider_lng?: number | null; rider_updated_at?: string | null;
   bus_lat?: number | null; bus_lng?: number | null; bus_updated_at?: string | null;
+  route_name?: string; bus_speed_kmh?: number | null; gps_fresh?: boolean; pickup?: string | null; destination?: string | null; next_stop?: string | null;
+  progress_pct?: number | null; passed_destination?: boolean; eta_minutes?: number | null; eta_time?: string | null; eta_level?: "free" | "slow" | "jam" | null; eta_source?: "live" | "estimate" | null;
 }
 export interface DriverScore { driver_id: string; driver_name: string; bus_number: string | null; total: number; open: number; harassment: number; rash_driving: number }
 export interface StopSafety { stop_id: string; avg_rating: number; votes: number }
