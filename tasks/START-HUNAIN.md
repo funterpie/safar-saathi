@@ -1,5 +1,7 @@
 # Hunain: start here
 
+> **Update (Dec 25):** your laptop is down, so Taha is taking the passenger and family screens. You now help with: (1) testing every screen on a real phone against the demo script, (2) pitch deck and 3-minute demo script, (3) the backup demo video, (4) reporting bugs in the group chat. Want to code anyway? Use GitHub Codespaces (github.com/codespaces, free hours): open the repo there and follow the setup below. Ask Taha before touching a screen.
+
 ## 1. Setup (5 min)
 1. Accept the GitHub invite (email or github.com/notifications) to `funterpie/safar-saathi`.
 2. ```bash
