@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Landmark, Loader2, QrCode, ScanLine } from "lucide-react";
-import { agentTopUp, myCommission, passengerLookup, signOut } from "@/lib/api";
+import { agentTopUp, myCommission, resolveQr, signOut } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
 import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
@@ -40,7 +40,7 @@ export default function AgentPage() {
 
   async function select(p: { id: string; name: string; points: number }) { setSel(p); setMsg(null); }
   async function scan(text: string) {
-    try { const p = await passengerLookup(text); if (p) select(p); else setMsg({ ok: false, text: "Not found" }); } catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
+    try { select(await resolveQr(text)); } catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
   }
   async function doTopUp() {
     if (!sel) return;

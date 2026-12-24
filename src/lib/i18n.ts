@@ -54,7 +54,7 @@ const dict = {
     stops: "stops away", qrRefreshIn: "Refreshes in", qrNote: "This code changes every 30 seconds, so a screenshot will not work.", qrRefresh: "Refresh now", qrFailed: "Could not load your QR",
     stationsTitle: "Stations and arrival times", chooseStation: "Tap a station to see when buses arrive", arrivesIn: "in", minShort: "min", scheduledAt: "Scheduled", noBusesComing: "No bus is heading here right now",
     etaNote: "Arrival times use live bus speeds when available, otherwise a time-of-day estimate.", tripArrival: "Arrives about", commissionToday: "Commission today", commissionPending: "Pending payout", topupHere: "Add points (cash received)",
-    mCommissions: "Commissions", markPaid: "Mark paid", payoutDone: "Marked as paid", commissionNote: "Agents earn 2% and conductors 1% of the cash they load. Pay out outside the app, then mark paid.", earner: "Name", topupsCount: "Top-ups", moneyLoaded: "Loaded (Rs)", earned: "Earned (Rs)", pending: "Pending (Rs)",
+    mCommissions: "Commissions", markPaid: "Mark paid", payoutDone: "Marked as paid", commissionNote: "Crew earn 3% (conductor) and 1% (driver) of every digital fare on their bus; agents 2% and conductors 1% of the cash they load. The operator pays out outside the app, then marks paid.", earner: "Name", topupsCount: "Top-ups", moneyLoaded: "Loaded (Rs)", earned: "Earned (Rs)", pending: "Pending (Rs)",
     // family view (added by Taha)
     arrivesAt: "Expected at", headingTo: "Heading to", nextStopLabel: "Next stop", routeProgress: "Along the route", busNotUpdating: "The bus has not sent its location for a while. Last seen",
     openInMaps: "Open bus location in Google Maps", passedDest: "The bus has passed the destination stop", etaLiveTraffic: "live traffic", etaEstimated: "estimated", onTimeFree: "Roads flowing", slowTraffic: "Slow traffic", heavyJam: "Heavy jam",
@@ -63,6 +63,8 @@ const dict = {
     planTitle: "Where to?", planFrom: "From", planTo: "To", useMyLocation: "My location", findRoute: "Find the best way", planSearching: "Planning your trip...", planNoRoute: "No way found between these places with the routes we know yet.",
     planFastest: "Fastest", planFewest: "Fewest changes", planCheapest: "Cheapest", planChanges: "changes", planChange: "change", planTotal: "Total", planArrive: "Arrive about", planTake: "Take", planFromTo: "from", planTo2: "to", planStopsWord: "stops",
     planWait: "Next bus in about", planWaitLive: "Next bus (live) in", planWalk: "Walk", planChangeAt: "Change buses at", planWalkToStop: "Walk to", planLiveNote: "Live data used for", planTyp: "Waiting time is typical where no live bus is known.", planTickets: "Each bus is a separate ticket.",
+    // crew earnings (answer to "why would the crew want this app")
+    earnedToday: "Earned today", fromBoardings: "From boardings", fromTopups: "From top-ups", crewEarningsNote: "Paid by the operator: 3% of every digital fare on your bus (driver 1%), plus commission on points you load.",
     noHistory: "Nothing yet", fare: "Fare", bonus: "Bonus", topup: "Top-up", rateDestination: "How safe is your stop?", saved: "Saved", yourQr: "Show this to the conductor", yourCode: "Your code (backup)",
     // redesigned passenger UI
     navHome: "Home", navQr: "My QR", navTrip: "Trip", navWallet: "Wallet", navSafety: "Safety",
@@ -140,6 +142,7 @@ const dict = {
     planTitle: "کہاں جانا ہے؟", planFrom: "سے", planTo: "تک", useMyLocation: "میری لوکیشن", findRoute: "بہترین راستہ ڈھونڈیں", planSearching: "آپ کا سفر ترتیب دیا جا رہا ہے...", planNoRoute: "ہمارے موجودہ روٹس میں ان جگہوں کے درمیان راستہ نہیں ملا۔",
     planFastest: "سب سے تیز", planFewest: "کم سے کم تبدیلی", planCheapest: "سب سے سستا", planChanges: "تبدیلیاں", planChange: "تبدیلی", planTotal: "کل", planArrive: "تقریباً پہنچیں گے", planTake: "بس لیں", planFromTo: "سے", planTo2: "تک", planStopsWord: "اسٹاپ",
     planWait: "اگلی بس تقریباً", planWaitLive: "اگلی بس (لائیو)", planWalk: "پیدل چلیں", planChangeAt: "بس بدلیں", planWalkToStop: "پیدل جائیں", planLiveNote: "لائیو ڈیٹا استعمال ہوا", planTyp: "جہاں لائیو بس معلوم نہیں وہاں عام انتظار کا وقت لیا گیا ہے۔", planTickets: "ہر بس کا الگ ٹکٹ ہے۔",
+    earnedToday: "آج کی کمائی", fromBoardings: "سواریوں سے", fromTopups: "ٹاپ اپ سے", crewEarningsNote: "آپریٹر کی طرف سے ادائیگی: آپ کی بس کے ہر ڈیجیٹل کرایے کا 3% (ڈرائیور کا 1%)، اور آپ کے ڈالے گئے پوائنٹس پر کمیشن۔",
     noHistory: "ابھی کچھ نہیں", fare: "کرایہ", bonus: "بونس", topup: "ٹاپ اپ", rateDestination: "آپ کا اسٹاپ کتنا محفوظ ہے؟", saved: "محفوظ ہو گیا", yourQr: "یہ کنڈکٹر کو دکھائیں", yourCode: "آپ کا کوڈ (بیک اپ)",
     navHome: "ہوم", navQr: "میرا کیو آر", navTrip: "سفر", navWallet: "والیٹ", navSafety: "حفاظت",
     goodMorning: "صبح بخیر", goodAfternoon: "سہ پہر بخیر", goodEvening: "شام بخیر",

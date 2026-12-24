@@ -69,3 +69,9 @@ Open every screen as each demo role on a phone-sized window and list every visua
 - Stops marked `estimated` in the database (`stops.estimated = true`) were placed by interpolation between their neighbours because the geocoder could not find them. The planner output marks nothing yet; if you want, show a small "approximate location" hint on the map for those stops.
 - Ride times come from road routing between stop positions, so they are *free-flow estimates* and some legs are inflated. Do not present them as a timetable: say "about".
 - Live: when a real bus (we only have buses on GL, R10) is heading to the boarding stop, the wait says "live". For every other route the wait is a typical-headway guess (12 min / 2).
+
+## E. Crew incentives (mentor request, Dec 25): make the earnings visible. Backend done, `src/lib/api.ts`: `myEarnings()`, `getRevenueOverview()`, `commissionReport()`
+1. **Crew screen**: Taha put a plain "Earned today" card at the top (from boardings + from top-ups, pending payout, float). Restyle it so it feels like a reward, not a form: big Rs number, small breakdown, a subtle count-up when a new boarding arrives. This card is the answer to "why would the conductor use this".
+2. Show the same card on the driver's view and the agent screen (agent: top-up commission only).
+3. **Manager > Commissions**: already shows From boardings / From top-ups / Earned / Pending. Restyle; add a total for the whole fleet at the top.
+4. **Manager > new "Revenue" tab** using `getRevenueOverview()`: one row per bus (crew names, digital boardings, digital Rs, cash riders, cash share %). Rows with `review: true` get a calm amber "please review" chip, NOT a red accusation. Add a one-line explanation under the table: "Cash is allowed. This only highlights buses whose cash share is far above the fleet's."

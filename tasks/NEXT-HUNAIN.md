@@ -21,3 +21,9 @@ Screen-record the full demo on a phone (both phones side by side if possible) in
 
 ## 4. Judge Q&A sheet
 Write 10 likely questions with 2-line answers (scale, security, payments, privacy of location, why not Google Maps, what if no GPS). Ask Taha for the technical answers.
+
+## UPDATE Dec 25 (mentor visit): the crew-incentive question
+The mentor asked: "why would the driver or conductor want this app? It reduces what they earn." Read `docs/INCENTIVES.md` (5 minutes). It is now the most important slide and the first Q&A answer.
+1. **Add a slide "Why will the crew use it?"**: we pay them through the system (3% of every digital fare for the conductor, 1% for the driver, plus top-up commission), no cash handling or robbery risk, no change arguments, a way to report abusive passengers, cash still works but is recorded, and the operator funds it from the revenue it stops losing. Show the crew earnings card from the conductor screen.
+2. **Put the 30-second answer from section 4 of `docs/INCENTIVES.md` in the Q&A sheet**, plus the table in section 5 (other weak spots) so no question surprises us.
+3. Be honest in the pitch: the commission numbers are illustrative and the operator decides the rates; real payments need a licensed partner; route data is team-compiled, not official.

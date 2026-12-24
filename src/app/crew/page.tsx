@@ -4,13 +4,13 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Bus as BusIcon, CheckCircle2, MapPin, Mic, QrCode, ScanLine, TriangleAlert } from "lucide-react";
 import {
-  addCashRider, adjustLadiesCount, agentTopUp, boardTrip, listBuses, markBusFull, myCommission, onTableChange, quoteFare, removeRider, reportProblem, reportRoadCut, resolveQr, signOut,
+  addCashRider, adjustLadiesCount, agentTopUp, boardTrip, listBuses, markBusFull, myEarnings, onTableChange, quoteFare, removeRider, reportProblem, reportRoadCut, resolveQr, signOut,
   updateBusStop, updateLocation,
 } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
 import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
-import type { Bus, CommissionSummary, FareQuote, PassengerLookup, RoadKind, Stop } from "@/lib/supabase/types";
+import type { Bus, Earnings, FareQuote, PassengerLookup, RoadKind, Stop } from "@/lib/supabase/types";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 
 const QrScanner = dynamic(() => import("@/components/ui/QrScanner"), { ssr: false });
@@ -32,7 +32,7 @@ export default function CrewPage() {
   const [pickup, setPickup] = useState("");
   const [who, setWho] = useState<PassengerLookup | null>(null);
   const [topPkr, setTopPkr] = useState(200);
-  const [comm, setComm] = useState<CommissionSummary | null>(null);
+  const [comm, setComm] = useState<Earnings | null>(null);
   const [quoteRes, setQuoteRes] = useState<{ key: string; q: FareQuote | null; err?: string } | null>(null);
   const [stopSel, setStopSel] = useState("");
   const [problem, setProblem] = useState("");
@@ -110,7 +110,7 @@ export default function CrewPage() {
       setWho((w) => (w ? { ...w, points: r.balance } : w)); refresh(); loadComm();
     } catch (e) { say(false, (e as Error).message); }
   }
-  const loadComm = useCallback(() => { myCommission().then(setComm).catch(() => {}); }, []);
+  const loadComm = useCallback(() => { myEarnings().then(setComm).catch(() => {}); }, []);
   useEffect(() => { const first = setTimeout(loadComm, 0); return () => clearTimeout(first); }, [loadComm]);
 
   async function doBoard() {
@@ -147,16 +147,13 @@ export default function CrewPage() {
         </div>
       </header>
 
-      {/* Commission strip */}
+      {/* Earnings strip */}
       {comm && (
-        <div className="mb-3 grid grid-cols-3 gap-2">
-          {[[t("todayShort"), `${t("rs")} ${comm.today_pkr}`], [t("pendingPayout"), `${t("rs")} ${comm.pending_pkr}`], [t("floatLabel"), `${Number(profile.points).toFixed(1)} ${t("pts")}`]].map(([l, v]) => (
-            <div key={l} className="rounded-lg border border-outline-variant bg-surface-container-lowest p-2.5 text-center">
-              <p className="font-label text-[10px] uppercase text-on-surface-variant">{l}</p>
-              <p className="font-headline text-sm font-bold">{v}</p>
-            </div>
-          ))}
-        </div>
+        <section className="mb-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-3">
+          <p className="font-headline text-lg font-bold">{t("earnedToday")}: {t("rs")} {comm.today_pkr}</p>
+          <p className="text-xs text-on-surface-variant">{t("fromBoardings")}: {t("rs")} {comm.today_boarding_pkr} ({comm.boardings_today}) · {t("fromTopups")}: {t("rs")} {comm.today_topup_pkr} ({comm.topups_today}) · {t("bonus")}: {t("rs")} {comm.today_bonus_pkr}</p>
+          <p className="mt-1 font-label text-[10px] uppercase text-on-surface-variant">{t("commissionPending")}: {t("rs")} {comm.pending_pkr} · {t("floatLabel")}: {Number(profile.points).toFixed(1)} {t("pts")}</p>
+        </section>
       )}
 
       {msg && <p role="status" className={`mb-3 rounded-xl p-3 text-sm font-medium ${msg.ok ? "bg-success-container text-on-success-container" : "bg-error-container text-on-error-container"}`}>{msg.text}</p>}
