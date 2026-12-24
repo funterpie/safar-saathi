@@ -33,3 +33,11 @@ Leaflet must be loaded with `dynamic(..., { ssr: false })` in Next.js.
 
 ## Done when
 Conductor scans passenger -> points drop once (second scan deducts nothing) -> rider bar grows -> hits 90% or Bus full -> manager sees alert with reason -> taps Send next bus -> alert clears.
+
+---
+## v1.1 additions
+- [ ] Sprint 3: manager map shows **road-cut pins** (icon by kind), list with age, **Resolve** button (`resolve_road_cut`), and flags routes touched by an active report
+- [ ] Sprint 3: driver "Report road cut" button on the crew screen (same RPC)
+- [ ] Sprint 3: manager dashboard shows **SOS** trips in red at the top with rider location; sound/vibrate on arrival
+- [ ] Sprint 4: dashboard shows today's bonus points given and a simple crowd-balance indicator (buses under 40% vs over 90%)
+- [ ] Sprint 4: every string through `useT()` and Urdu works with RTL on your screens
