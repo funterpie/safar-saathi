@@ -1,15 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { signOut } from "@/lib/api";
-import { useProfile } from "@/lib/useProfile";
+import { useRequireRole } from "@/lib/useProfile";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 
 // PLACEHOLDER by Taha so login redirects work. Abdullah replaces this page with the real screen.
 export default function Page() {
   const router = useRouter();
-  const { profile, loading } = useProfile();
-  if (loading) return <main className="p-6">...</main>;
-  if (!profile) { router.replace("/login"); return null; }
+  const { profile, ready } = useRequireRole(["manager"]);
+  if (!ready || !profile) return <main className="p-6">...</main>;
   return (
     <main className="mx-auto max-w-md p-6">
       <div className="mb-4 flex items-center justify-between"><h1 className="text-xl font-bold">Manager</h1><LanguageToggle /></div>
