@@ -93,3 +93,6 @@ Tables: `complaints`, `stop_safety_ratings`; `buses` gets `ladies_capacity`, `la
 - Login + role redirect, `src/lib/api.ts`, `src/lib/useProfile.ts`, `src/lib/i18n.ts` (`useT()`), `LanguageToggle`. `/passenger`, `/crew`, `/manager` are placeholders: **replace the page, keep the file path.**
 - Realtime helper: `onTableChange("buses", () => refetch())`.
 - Backend is tested end to end (top up, board, repeat scan, 90% alert, dispatch, SOS, complaints, and attack cases).
+
+## Gemini voice report (done by Taha)
+`analyzeVoiceReport(blob)` in `src/lib/api.ts` posts audio to `/api/problem-voice` and returns `{ text, tag, roadCut }`. Record with `MediaRecorder` (audio/webm), then call `reportProblem(busId, r.text, r.tag, "voice")`, and `reportRoadCut(...)` too if `r.roadCut` is set. Needs `GEMINI_API_KEY` on the server (returns 503 until Taha sets it). Crew/manager login required.
