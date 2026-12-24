@@ -1,13 +1,16 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
-import { CheckCircle2, Share2 } from "lucide-react";
-import { endTrip, listBuses, onTableChange, triggerSos, updateTripLocation } from "@/lib/api";
+import { endTrip, fileComplaint, getStopSafety, listBuses, onTableChange, rateStopSafety, triggerSos, updateTripLocation } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
-import type { Bus, Route, Stop, Trip } from "@/lib/supabase/types";
+import type { Bus, ComplaintCategory, Route, Stop, Trip } from "@/lib/supabase/types";
 
-const MapView = dynamic(() => import("@/components/ui/MapView"), { ssr: false });
+const CATEGORIES: { id: ComplaintCategory; key: "harassment" | "rashDriving" | "rudeBehaviour" | null; label: string }[] = [
+  { id: "harassment", key: "harassment", label: "Harassment" }, { id: "rash_driving", key: "rashDriving", label: "Rash driving" },
+  { id: "rude_behaviour", key: "rudeBehaviour", label: "Rude behaviour" }, { id: "overcharging", key: null, label: "Overcharging" },
+  { id: "late_or_skipped_stop", key: null, label: "Late or skipped stop" }, { id: "dirty_or_unsafe_bus", key: null, label: "Dirty or unsafe bus" },
+  { id: "other", key: null, label: "Other" },
+];
 
 export default function TripTab({ onChanged }: { onChanged: () => void }) {
   const { t } = useT();
@@ -15,30 +18,27 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
   const [buses, setBuses] = useState<Bus[]>([]);
   const [routes, setRoutes] = useState<Route[]>([]);
   const [dest, setDest] = useState<Stop | null>(null);
-  const [routeStops, setRouteStops] = useState<Stop[]>([]);
-  const [busPos, setBusPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [safety, setSafety] = useState<Record<string, { avg: number; votes: number }>>({});
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [sharing, setSharing] = useState(false);
   const [holding, setHolding] = useState(false);
+  const [showComplaint, setShowComplaint] = useState(false);
+  const [cat, setCat] = useState<ComplaintCategory>("harassment");
+  const [ctext, setCtext] = useState("");
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const say = (ok: boolean, text: string) => setMsg({ ok, text });
 
   const load = useCallback(async () => {
-    const [{ data: tr }, bs, { data: rs }] = await Promise.all([
+    const [{ data: tr }, bs, { data: rs }, ss] = await Promise.all([
       supabase.from("trips").select("*").is("ended_at", null).order("boarded_at", { ascending: false }).limit(1),
-      listBuses(), supabase.from("routes").select("*"),
+      listBuses(),
+      supabase.from("routes").select("*"),
+      getStopSafety().catch(() => []),
     ]);
     const cur = ((tr ?? [])[0] as Trip | undefined) ?? null;
     setTrip(cur); setBuses(bs); setRoutes((rs ?? []) as Route[]);
-    if (cur?.bus_id) {
-      const { data: b } = await supabase.from("buses").select("lat,lng,route_id").eq("id", cur.bus_id).single();
-      if (b?.lat != null) setBusPos({ lat: b.lat, lng: b.lng ?? 0 });
-      if (b?.route_id) {
-        const { data: ss } = await supabase.from("stops").select("*").eq("route_id", b.route_id).order("seq");
-        setRouteStops((ss ?? []) as Stop[]);
-      }
-    } else { setRouteStops([]); }
+    setSafety(Object.fromEntries(ss.map((x) => [x.stop_id, { avg: Number(x.avg_rating), votes: x.votes }])));
     if (cur?.destination_stop_id) {
       const { data } = await supabase.from("stops").select("*").eq("id", cur.destination_stop_id).single();
       setDest((data as Stop) ?? null);
@@ -51,23 +51,23 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
     return () => { clearTimeout(first); offs.forEach((f) => f()); };
   }, [load]);
 
+  // share rider location with the family link every 15 s while sharing is on and the page is open
   useEffect(() => {
     if (!sharing || !trip) return;
     const send = () => navigator.geolocation.getCurrentPosition(
       (p) => { updateTripLocation(trip.share_token, p.coords.latitude, p.coords.longitude).catch(() => {}); },
-      () => say(false, t("locationDenied")), { enableHighAccuracy: true },
+      () => say(false, "Location permission denied"), { enableHighAccuracy: true },
     );
     send();
     const id = setInterval(send, 15000);
     return () => clearInterval(id);
-  }, [sharing, trip, t]);
+  }, [sharing, trip]);
 
   const link = trip ? `${typeof window !== "undefined" ? window.location.origin : ""}/trip/${trip.share_token}` : "";
   const bus = buses.find((b) => b.id === trip?.bus_id);
-  const route = routes.find((r) => r.id === bus?.route_id);
 
   function startHold() {
-    if (!trip || trip.sos_at) return;
+    if (!trip) return;
     setHolding(true);
     holdTimer.current = setTimeout(async () => {
       setHolding(false);
@@ -76,11 +76,30 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
   }
   const cancelHold = () => { if (holdTimer.current) clearTimeout(holdTimer.current); setHolding(false); };
 
-  function whatsapp() {
+  async function whatsapp() {
     if (!trip) return;
     setSharing(true);
-    const text = `URGENT: SOS on Safar Saathi bus ${bus?.number ?? ""} (${route?.code ?? ""}). Track live: ${link}`;
+    const text = `I'm on bus ${bus?.number ?? ""} (Safar Saathi). Follow my trip live: ${link}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+  }
+
+  async function submitComplaint() {
+    if (!trip) return;
+    try {
+      let lat: number | undefined, lng: number | undefined;
+      try {
+        const p = await new Promise<GeolocationPosition>((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 4000 }));
+        lat = p.coords.latitude; lng = p.coords.longitude;
+      } catch { /* location is optional */ }
+      await fileComplaint({ busId: trip.bus_id, tripId: trip.id, category: cat, text: ctext.trim() || undefined, lat, lng });
+      say(true, cat === "harassment" ? "Thank you. This is marked priority and the manager has been alerted." : t("saved"));
+      setShowComplaint(false); setCtext("");
+    } catch (e) { say(false, (e as Error).message); }
+  }
+
+  async function rate(n: number) {
+    if (!dest) return;
+    try { await rateStopSafety(dest.id, n); say(true, t("saved")); load(); } catch (e) { say(false, (e as Error).message); }
   }
 
   async function leave() {
@@ -88,91 +107,97 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
     try { await endTrip(trip.id); setSharing(false); say(true, t("saved")); load(); onChanged(); } catch (e) { say(false, (e as Error).message); }
   }
 
-  if (trip === undefined) return <div className="h-48 animate-pulse rounded-xl bg-surface-container" />;
+  if (trip === undefined) return <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />;
+
+  // crowd meter per route: highlight the emptiest bus
+  const pct = (b: Bus) => Math.round((100 * b.rider_count) / b.capacity);
+  const level = (p: number) => p >= 90 ? { c: "bg-red-500", l: t("crowdFull") } : p >= 40 ? { c: "bg-amber-500", l: t("crowdFilling") } : { c: "bg-green-500", l: t("crowdEmpty") };
 
   return (
     <div className="flex flex-col gap-4">
-      {msg && <p role="status" className={`rounded-xl p-3 text-sm font-medium ${msg.ok ? "bg-success-container text-on-success-container" : "bg-error-container text-on-error-container"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`rounded-xl p-3 font-medium ${msg.ok ? "bg-green-100 text-green-900" : "bg-red-100 text-red-900"}`}>{msg.text}</p>}
 
-      {trip?.sos_at && (
-        <div role="alert" className="rounded-xl bg-error p-4 text-on-error">
-          <p className="font-headline text-lg font-bold">{t("sosActive")}</p>
-          <p className="text-sm">{t("sosActiveHint")}</p>
-        </div>
-      )}
-
-      {!trip ? (
-        <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-8 text-center">
-          <p className="text-on-surface-variant">{t("noActiveTrip")}</p>
-        </div>
-      ) : (
-        <>
-          {/* Live map */}
-          <section className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
-            <div className="h-44">
-              {busPos ? (
-                <MapView height={176} markers={[
-                  { id: "bus", lat: busPos.lat, lng: busPos.lng, color: "#AC3400", label: bus?.number ?? "" },
-                  ...(dest ? [{ id: "dest", lat: dest.lat, lng: dest.lng, color: "#18181B", label: dest.name }] : []),
-                  ...routeStops.map((s) => ({ id: s.id, lat: s.lat, lng: s.lng, color: "#77767B" })),
-                ]} />
-              ) : (
-                <div className="grid h-full place-items-center bg-surface-container-low text-sm text-on-surface-variant">{t("waitingLocation")}</div>
-              )}
-            </div>
-            <div className="border-t border-outline-variant p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-label text-xs uppercase text-on-surface-variant">{t("bus")}</p>
-                  <p className="font-headline text-2xl font-bold">{bus?.number ?? "…"}</p>
-                </div>
-                <div className="text-end">
-                  <p className="font-label text-xs uppercase text-on-surface-variant">{route?.code}</p>
-                  <p className="text-sm text-on-surface-variant">{dest?.name ?? "—"}</p>
-                </div>
-              </div>
-              {routeStops.length > 0 && (
-                <ol className="mt-3 flex flex-col gap-1.5">
-                  {routeStops.map((s) => (
-                    <li key={s.id} className={`flex items-center gap-2 text-sm ${s.id === dest?.id ? "font-bold text-on-surface" : "text-on-surface-variant"}`}>
-                      <span className={`size-2 rounded-full ${s.id === dest?.id ? "bg-secondary" : "bg-outline"}`} />
-                      {s.name}
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          </section>
-
-          {/* Share + SOS */}
-          <div className="flex flex-col gap-2">
-            <button onClick={whatsapp} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-success font-semibold text-white">
-              <Share2 className="size-5" />{t("shareOnWhatsapp")}
-            </button>
-            <label className="flex min-h-11 items-center gap-3 rounded-xl bg-surface-container-lowest px-4">
-              <input type="checkbox" className="size-5" checked={sharing} onChange={(e) => setSharing(e.target.checked)} />
-              <span className="text-sm">{sharing ? t("sharingOn") : t("shareLive")}</span>
-            </label>
-            <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="rounded-lg bg-surface-container-lowest p-2 font-mono text-xs" aria-label={t("familyLink")} />
+      {trip ? (
+        <section className="flex flex-col gap-3 rounded-2xl border p-4">
+          <div className="flex items-center justify-between">
+            <div><p className="text-sm text-slate-500">{t("bus")}</p><p className="text-3xl font-bold">{bus?.number ?? "…"}</p></div>
+            <div className="text-end"><p className="text-sm text-slate-500">{t("fare")}</p><p className="text-3xl font-bold">{t("rs")} {trip.fare_pkr ?? ""}</p><p className="text-xs text-slate-500">{trip.fare} {t("pts")}{trip.distance_km != null ? ` · ${trip.distance_km} ${t("km")}` : ""}</p></div>
           </div>
+          {dest && <p className="text-slate-600">→ {dest.name}</p>}
+
+          <button onClick={whatsapp} className="min-h-12 rounded-xl bg-green-600 font-semibold text-white active:scale-95">{t("sendToContact")}</button>
+          <label className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+            <input type="checkbox" className="h-5 w-5" checked={sharing} onChange={(e) => setSharing(e.target.checked)} />
+            <span>{sharing ? t("sharingOn") : t("shareLive")}</span>
+          </label>
+          <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="rounded-xl bg-slate-100 p-2 text-xs" aria-label={t("familyLink")} />
 
           {trip.sos_at ? (
-            <p className="rounded-xl bg-error-container p-4 text-center font-bold text-on-error-container">🚨 {t("sos")} · {t("sosActive")}</p>
+            <p className="rounded-xl bg-red-600 p-3 text-center font-bold text-white">🚨 SOS</p>
           ) : (
             <button
               onPointerDown={startHold} onPointerUp={cancelHold} onPointerLeave={cancelHold} onContextMenu={(e) => e.preventDefault()}
-              className={`flex min-h-16 select-none items-center justify-center gap-2 rounded-xl font-bold text-white transition ${holding ? "scale-[0.98] bg-error/80" : "bg-error"}`}
+              className={`min-h-16 select-none rounded-2xl font-bold text-white transition ${holding ? "scale-95 bg-red-800" : "bg-red-600"}`}
             >
-              <span className={`inline-block size-3 rounded-full ${holding ? "animate-ping bg-white" : "bg-white/70"}`} />
-              {t("sos")} · {t("holdSos")}
+              🚨 {t("sos")} · {t("holdSos")}
             </button>
           )}
 
-          <button onClick={leave} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-surface-container-high font-semibold">
-            <CheckCircle2 className="size-5" />{t("gotOff")}
-          </button>
-        </>
+          {dest && (
+            <div className="rounded-xl bg-slate-50 p-3">
+              <p className="mb-2 text-sm font-medium">{t("rateDestination")} {safety[dest.id] && <span className="text-slate-500">(★ {safety[dest.id].avg}, {safety[dest.id].votes})</span>}</p>
+              <div className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => rate(n)} className="min-h-11 flex-1 rounded-lg bg-white text-lg shadow-sm active:scale-95">{n}★</button>)}</div>
+            </div>
+          )}
+
+          <button onClick={() => setShowComplaint(!showComplaint)} className="min-h-12 rounded-xl border font-medium">{t("complaint")}</button>
+          {showComplaint && (
+            <div className="flex flex-col gap-2 rounded-xl bg-amber-50 p-3">
+              <p className="font-medium">{t("complainTitle")}</p>
+              <div className="flex flex-wrap gap-2">
+                {CATEGORIES.map((c) => (
+                  <button key={c.id} onClick={() => setCat(c.id)} className={`min-h-11 rounded-full border px-3 text-sm ${cat === c.id ? "bg-slate-900 text-white" : "bg-white"}`}>{c.key ? t(c.key) : c.label}</button>
+                ))}
+              </div>
+              <textarea className="rounded-xl border p-2" rows={2} value={ctext} onChange={(e) => setCtext(e.target.value)} placeholder="Optional details" />
+              <button onClick={submitComplaint} className="min-h-12 rounded-xl bg-slate-900 font-semibold text-white">{t("send")}</button>
+            </div>
+          )}
+
+          <button onClick={leave} className="min-h-12 rounded-xl bg-slate-200 font-semibold">{t("gotOff")}</button>
+        </section>
+      ) : (
+        <p className="rounded-2xl bg-blue-50 p-4 text-blue-900">{t("noActiveTrip")}</p>
       )}
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-semibold">{t("busesNow")}</h2>
+        {routes.map((r) => {
+          const rb = buses.filter((b) => b.route_id === r.id);
+          const emptiest = rb.length > 1 ? rb.reduce((a, b) => (pct(b) < pct(a) ? b : a)) : null;
+          return (
+            <div key={r.id} className="rounded-2xl border p-3">
+              <p className="mb-2 text-sm font-medium text-slate-600">{r.code} · {r.name}</p>
+              <div className="flex flex-col gap-3">
+                {rb.map((b) => {
+                  const p = pct(b); const lv = level(p);
+                  return (
+                    <div key={b.id}>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="font-semibold">{b.number}</span>
+                        <span>{lv.l} · {b.rider_count}/{b.capacity}</span>
+                      </div>
+                      <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-200"><div className={`h-full ${lv.c}`} style={{ width: `${Math.min(p, 100)}%` }} /></div>
+                      <p className="mt-1 text-xs text-pink-700">♀ {b.ladies_capacity - b.ladies_count} {t("seatsFree")}</p>
+                      {emptiest?.id === b.id && <p className="mt-1 text-xs font-medium text-green-700">★ {t("emptiest")}{p < 40 ? ` · ${t("bonusIfBoard")}` : ""}</p>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </section>
     </div>
   );
 }
