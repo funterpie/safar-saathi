@@ -46,3 +46,8 @@
 - [ ] Sprint 4: stretch, Urdu "which bus?" question using route data
 - [ ] Verify seed coordinates against a real map; credit Think Transportation in the pitch
 - [ ] Pitch: use the updated 3-minute demo script in `docs/FEATURES-v1.1.md`, close on the dig-permit platform slide
+
+---
+## Status (24 Dec, late night)
+- Supabase project `safar-saathi` (ref `dqgxowqslrsepgberibe`, ap-south-1) is created. `0001_init.sql`, `0002_lock_internal_helpers.sql` and the seed are APPLIED.
+- Still to do: create demo users in Auth and set roles (snippet at bottom of `supabase/seed.sql`), Vercel deploy, share keys with teammates privately, end-to-end test of the RPCs with real users.
