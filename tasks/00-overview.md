@@ -141,3 +141,6 @@ Tables: `complaints`, `stop_safety_ratings`; `buses` gets `ladies_capacity`, `la
 
 ## v5 (Dec 25 night, Taha): crew incentives (mentor's question)
 Why would the crew want the app? Read `docs/INCENTIVES.md`. Built: a commission on every digital boarding on the bus (conductor 3%, driver 1%, `fare_config.conductor_boarding_pct` / `driver_boarding_pct`; trigger `trip_crew_commission` on every new trip), `my_earnings()` for crew/agents, extended `commission_report()` (boarding vs top-up), cash riders logged (`cash_rider_log`), manager `get_revenue_overview()` (digital vs cash per bus with a soft review flag). The commission is an operator liability on the ledger, never deducted from the passenger.
+
+## Production URL
+https://safar-sathi.muhammadtahasattar.com (Vercel project safar-saathi, `main` branch). Backup: https://safar-saathi-tahas-projects-7bca5b4c.vercel.app. Preview of `develop`: https://safar-saathi-git-develop-tahas-projects-7bca5b4c.vercel.app. DNS for the subdomain is a CNAME in Cloudflare (DNS only, grey cloud).
