@@ -41,3 +41,11 @@ Conductor scans passenger -> points drop once (second scan deducts nothing) -> r
 - [ ] Sprint 3: manager dashboard shows **SOS** trips in red at the top with rider location; sound/vibrate on arrival
 - [ ] Sprint 4: dashboard shows today's bonus points given and a simple crowd-balance indicator (buses under 40% vs over 90%)
 - [ ] Sprint 4: every string through `useT()` and Urdu works with RTL on your screens
+
+---
+## v1.2 additions (complaints + women safety) — backend already live, just build UI
+- [ ] Crew screen: **Ladies seats +/-** buttons (`adjustLadiesCount`)
+- [ ] Manager: **Complaints** tab, priority (harassment) pinned on top with location link, status buttons (`updateComplaint`), realtime via `onTableChange("complaints", ...)`
+- [ ] Manager: **Driver scorecard** table (`getDriverScorecard`), highlight drivers with open harassment complaints
+- [ ] Manager: **Stop safety map layer** from `getStopSafety()` (red under 3.0)
+- [ ] Replace the placeholder `src/app/crew/page.tsx` and `src/app/manager/page.tsx` (keep the paths). Use `useProfile()`, `useT()`, and `src/lib/api.ts`
