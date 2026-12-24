@@ -23,19 +23,19 @@ export default function CommissionPanel() {
         <table className="w-full min-w-[560px] text-sm">
           <thead><tr className="border-b border-outline-variant font-label text-xs uppercase text-on-surface-variant">
             <th className="p-3 text-start">{t("earner")}</th><th className="p-3 text-start">{t("topupsCount")}</th><th className="p-3 text-start">{t("moneyLoaded")}</th>
-            <th className="p-3 text-start">{t("earned")}</th><th className="p-3 text-start">{t("pending")}</th><th className="p-3" />
+            <th className="p-3 text-start">{t("fromBoardings")}</th><th className="p-3 text-start">{t("fromTopups")}</th><th className="p-3 text-start">{t("earned")}</th><th className="p-3 text-start">{t("pending")}</th><th className="p-3" />
           </tr></thead>
           <tbody>
             {rows?.map((r) => (
               <tr key={r.earner_id} className="border-b border-outline-variant last:border-0">
                 <td className="p-3 font-semibold">{r.earner_name}<span className="ms-2 font-label text-xs font-normal text-on-surface-variant">{r.role}</span></td>
                 <td className="p-3 tabular-nums">{r.topups}</td><td className="p-3 tabular-nums">{r.topup_pkr}</td>
-                <td className="p-3 tabular-nums">{r.commission_pkr}</td><td className="p-3 font-semibold tabular-nums">{r.pending_pkr}</td>
+                <td className="p-3 tabular-nums">{r.boarding_commission}</td><td className="p-3 tabular-nums">{r.topup_commission}</td><td className="p-3 tabular-nums">{r.commission_pkr}</td><td className="p-3 font-semibold tabular-nums">{r.pending_pkr}</td>
                 <td className="p-3 text-end">{Number(r.pending_pkr) > 0 && <button onClick={() => pay(r)} className="min-h-10 rounded-lg bg-primary px-3 font-label text-xs font-semibold text-on-primary">{t("markPaid")}</button>}</td>
               </tr>
             ))}
-            {rows && !rows.length && <tr><td colSpan={6} className="p-6 text-center text-on-surface-variant">{t("noHistory")}</td></tr>}
-            {!rows && <tr><td colSpan={6} className="p-6 text-center text-on-surface-variant">{t("loading")}</td></tr>}
+            {rows && !rows.length && <tr><td colSpan={8} className="p-6 text-center text-on-surface-variant">{t("noHistory")}</td></tr>}
+            {!rows && <tr><td colSpan={8} className="p-6 text-center text-on-surface-variant">{t("loading")}</td></tr>}
           </tbody>
         </table>
       </div>

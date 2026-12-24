@@ -2,7 +2,7 @@
 // Every function throws an Error with a readable message on failure.
 import { supabase } from "./supabase/client";
 import type {
-  AgentTopUpResult, BoardResult, CommissionRow, CommissionSummary, EtaRow, QrToken, Bus, ComplaintCategory, DriverScore, FareConfig, FareQuote, PassengerLookup, Profile, PublicTrip,
+  AgentTopUpResult, BoardResult, CommissionRow, CommissionSummary, Earnings, EtaRow, QrToken, RevenueRow, Bus, ComplaintCategory, DriverScore, FareConfig, FareQuote, PassengerLookup, Profile, PublicTrip,
   RoadKind, StopSafety, Complaint, TrafficPoint,
 } from "./supabase/types";
 
@@ -48,6 +48,10 @@ export const resolveQr = (text: string) => rpc<PassengerLookup>("resolve_qr", { 
 /** When does each bus reach this stop (traffic-adjusted)? Idle buses carry their planned time instead. */
 export const getEta = (stopId: string) => rpc<EtaRow[]>("get_eta", { p_stop: stopId });
 export const myCommission = () => rpc<CommissionSummary>("my_commission");
+/** Crew/agent earnings today: commission on every digital boarding (conductor 3%, driver 1%) + top-up commission. The reason crew want the app. */
+export const myEarnings = () => rpc<Earnings>("my_earnings");
+/** Manager: digital vs cash per bus today, with a soft "review" flag when a bus's cash share is far above the fleet's. */
+export const getRevenueOverview = () => rpc<RevenueRow[]>("get_revenue_overview");
 export const commissionReport = () => rpc<CommissionRow[]>("commission_report");
 export const settleCommission = (earnerId: string) => rpc<number>("settle_commission", { p_earner: earnerId });
 /** Agent/manager adds cash points to a passenger. pkr: multiples of 20, max 5000. Agent float is deducted. */

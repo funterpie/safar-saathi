@@ -47,4 +47,6 @@ export interface TrafficPoint { stop_id: string; stop_name: string; seq: number;
 export interface QrToken { token: string; expires_at: string }
 export interface EtaRow { bus_id: string; bus_number: string; status: string; stops_away: number; minutes: number; eta_time: string; planned_time: string | null; level: "free" | "slow" | "jam"; source: "live" | "estimate" }
 export interface CommissionSummary { today_pkr: number; today_count: number; pending_pkr: number; total_pkr: number }
-export interface CommissionRow { earner_id: string; earner_name: string; role: string; topups: number; topup_pkr: number; commission_pkr: number; pending_pkr: number }
+export interface CommissionRow { earner_id: string; earner_name: string; role: string; topups: number; topup_pkr: number; commission_pkr: number; pending_pkr: number; boarding_commission: number; topup_commission: number }
+export interface Earnings { today_pkr: number; week_pkr: number; pending_pkr: number; today_boarding_pkr: number; today_topup_pkr: number; today_bonus_pkr: number; boardings_today: number; topups_today: number }
+export interface RevenueRow { bus_number: string; route_code: string; crew: string | null; digital_boardings: number; digital_pkr: number; cash_riders: number; cash_share_pct: number; fleet_cash_share_pct: number; review: boolean }
