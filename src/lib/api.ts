@@ -58,6 +58,8 @@ export const issuePoints = (userId: string, pkr: number) => rpc<number>("issue_p
 export const createPaymentIntent = (pkr: number, provider: "jazzcash" | "easypaisa") => rpc<string>("create_payment_intent", { p_pkr: pkr, p_provider: provider });
 /** Per-stop traffic for a route: live speeds from our buses (samples > 0) or a time-of-day estimate. */
 export const getTraffic = (routeId: string) => rpc<TrafficPoint[]>("get_traffic", { p_route: routeId });
+/** Traffic of every route in one call (used by the journey planner). */
+export const getTrafficAll = () => rpc<{ route_id: string; stop_id: string; seq: number; avg_kmh: number; samples: number }[]>("get_traffic_all");
 
 // ---- passenger ----
 export const endTrip = (tripId: string) => rpc<void>("end_trip", { p_trip: tripId });
@@ -130,3 +132,11 @@ export async function analyzeVoiceReport(blob: Blob): Promise<VoiceResult> {
   if (!res.ok) throw new Error(json.error ?? "voice report failed");
   return json as VoiceResult;
 }
+
+// ---- crew protection: report an abusive passenger (needs a live scan), manager review ----
+export type PassengerReportCategory = "abuse" | "harassment" | "violence" | "fare_evasion" | "other";
+export const reportPassenger = (a: { passengerId?: string | null; busId: string; category: PassengerReportCategory; text?: string }) =>
+  rpc<{ id: string; reports_30d: number }>("report_passenger", { p_passenger: a.passengerId ?? null, p_bus: a.busId, p_category: a.category, p_text: a.text ?? null });
+export const updatePassengerReport = (id: string, status: "open" | "reviewing" | "resolved", note?: string) => rpc<void>("update_passenger_report", { p_id: id, p_status: status, p_note: note ?? null });
+export const getFlaggedPassengers = () => rpc<{ passenger_id: string; passenger_name: string; reports_30d: number; last_report: string; categories: string }[]>("get_flagged_passengers");
+export const getCrewScorecard = () => rpc<{ person_id: string; person_name: string; role: string; bus_number: string | null; total: number; open: number; harassment: number; rash_driving: number }[]>("get_crew_scorecard");

@@ -33,3 +33,33 @@ Read CLAUDE.md, tasks/00-overview.md (especially the v2 and v3 sections at the b
 Do not touch supabase/ or the manager "map" tab or src/components/ui/MapView.tsx. Do not call router.replace while rendering. Points are decimals (1 point = Rs 80): never show raw points as rupees.
 Restyle the screens listed in NEXT-ABDULLAH.md section 1, one PR per screen into develop, running npm run lint && npm run build before each push.
 ```
+
+---
+# ROUND 2 (Dec 25, from Taha): journey planner, family view, crew protection
+Taha built the LOGIC and plain working screens below. Your job is the frontend: make them look like the rest of the app, fix what feels wrong, and tell Taha about any logic bug (do not change the logic files without asking).
+**Do not edit:** `src/lib/planner.ts`, `src/lib/plannerData.ts`, anything in `supabase/`, `scripts/`.
+
+## A. Journey planner ("Where to?", Passenger Home) — `src/app/passenger/_components/JourneyPlanner.tsx`
+What it does: you pick where you are (type a place, or the GPS button) and where you want to go. If no bus goes directly, it finds the change: e.g. "Take R9 from Baloch Colony to Kala Board, change buses, take R12 to Dawood Chowrangi", with minutes, distance and the fare of every ticket. Up to 3 options labelled Fastest / Fewest changes / Cheapest.
+To do:
+1. Restyle the card and the result cards (route-coloured badges, leg timeline with a vertical line, the change step visually obvious).
+2. **Show the chosen option on a map**: draw each ride leg in its route colour using the line in `public/routes/<CODE>.json` (`MapView` takes `lines`, see `LiveMap.tsx` for an example) plus the walking parts dashed. Tapping an option selects it.
+3. Autocomplete: show route badges per suggestion (already returned), keyboard friendly, clear (x) button, swap From/To button.
+4. Loading skeleton, error and "no way found" states; GPS denied message; works in Urdu/RTL.
+5. When the result says "Next bus (live)" make that visually different from the "typical wait" guess.
+Rules of the logic you must NOT break: each bus is its own ticket (fare is per boarding), points = Rs / 80.
+
+## B. Family page (`/trip/[token]`) — Taha rewrote it with real data: restyle only
+It shows destination + arrival time, jam/flowing badge (live vs estimated), next stop, route progress bar, bus speed, "last updated", warning when the bus stops reporting, route line on the map, a Google Maps link. Keep all of that; make it beautiful and check Urdu. It must work with no login on a small phone.
+
+## C. Protect the crew (new, backend done)
+Conductors and drivers get abused too. Backend is ready in `src/lib/api.ts`:
+- `reportPassenger({ passengerId?, busId, category: "abuse"|"harassment"|"violence"|"fare_evasion"|"other", text? })`. Needs a live scan of that passenger first (the scan card on the crew screen) so only identified passengers can be reported; `passengerId: null` records an unidentified rider (cash rider) with a description. Returns how many reports that passenger has in 30 days.
+- Manager: `getFlaggedPassengers()` (3+ reports in 30 days), `updatePassengerReport(id, status, note)`, and `getCrewScorecard()` = drivers AND conductors with complaint counts (replaces the driver-only scorecard).
+To do:
+1. **Crew screen** (`src/app/crew/page.tsx`): after a scan show a "Report this passenger" button (category chips + optional text). After sending, show "reported" and if `reports_30d >= 3` a warning.
+2. **Manager**: a "Passenger reports" tab (list from the `passenger_reports` table: reporter, passenger, category, text, status buttons) and a "Flagged passengers" block on top; switch the "Drivers" tab to `getCrewScorecard()` and show the role (driver / conductor) and bus numbers.
+3. Passengers also complain about the crew: complaints now record the conductor too, so the scorecard counts them. No new UI needed except showing the conductor's name where the driver's is shown.
+
+## D. Things Taha's team lead asked you to check ("I saw problems in other stuff")
+Open every screen as each demo role on a phone-sized window and list every visual or usability problem in the group chat (screenshot + screen + what is wrong). Fix the frontend ones. Typical things to look for: text cut off, numbers that look wrong (points must show 2 decimals and Rs), buttons too small, Urdu mirrored wrongly, a screen with no loading/empty state, an error message that shows raw database text.
