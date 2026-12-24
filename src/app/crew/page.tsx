@@ -4,15 +4,15 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Bus as BusIcon, CheckCircle2, MapPin, QrCode, ScanLine, TriangleAlert } from "lucide-react";
 import {
-  addCashRider, adjustLadiesCount, agentTopUp, boardTrip, listBuses, markBusFull, myEarnings, onTableChange, quoteFare, removeRider, reportProblem, reportRoadCut, resolveQr, signOut,
+  addCashRider, adjustLadiesCount, agentTopUp, boardTrip, listBuses, markBusFull, myEarnings, onTableChange, quoteFare, removeRider, reportPassenger, reportProblem, reportRoadCut, resolveQr, signOut,
   updateBusStop, updateLocation,
 } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
 import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
 import type { Bus, Earnings, FareQuote, PassengerLookup, RoadKind, Stop } from "@/lib/supabase/types";
+import type { PassengerReportCategory, VoiceResult } from "@/lib/api";
 import VoiceButton from "./_components/VoiceButton";
-import type { VoiceResult } from "@/lib/api";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 
 const QrScanner = dynamic(() => import("@/components/ui/QrScanner"), { ssr: false });
@@ -39,6 +39,9 @@ export default function CrewPage() {
   const [stopSel, setStopSel] = useState("");
   const [problem, setProblem] = useState("");
   const [tag, setTag] = useState("other");
+  const [repCat, setRepCat] = useState<PassengerReportCategory>("abuse");
+  const [repText, setRepText] = useState("");
+  const [repDone, setRepDone] = useState<number | null>(null);
   const [roadKind, setRoadKind] = useState<RoadKind>("water");
   const [roadNote, setRoadNote] = useState("");
   const [sharing, setSharing] = useState(true); // the bus location is what families and ETA depend on: on by default
@@ -106,7 +109,7 @@ export default function CrewPage() {
     if (text === lastScan.current) return;
     lastScan.current = text;
     setTimeout(() => { lastScan.current = ""; }, 3000);
-    setScanning(false); setMsg(null); setWho(null); setPending(null);
+    setScanning(false); setMsg(null); setWho(null); setPending(null); setRepDone(null); setRepText("");
     resolveQr(text).then((p) => { setWho(p); setPending(p.id); }).catch((e) => say(false, (e as Error).message));
   }
 
@@ -202,6 +205,30 @@ export default function CrewPage() {
                     <p className="font-label text-xs text-secondary">{t("rs")} {Math.round(who.points * 80)}</p>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {who && pending && (
+              <div className="mt-3 rounded-lg border border-error/30 bg-error-container/40 p-3">
+                <p className="mb-2 font-label text-[10px] font-bold uppercase text-on-error-container">{t("reportPassenger")}</p>
+                {repDone != null ? (
+                  <p className={`text-sm font-medium ${repDone >= 3 ? "text-error" : "text-on-error-container"}`}>
+                    {t("passengerReported")}{repDone >= 3 ? ` — ${repDone} ${t("reportsIn30d")}` : ""}
+                  </p>
+                ) : (
+                  <>
+                    <div className="mb-2 flex flex-wrap gap-1.5">
+                      {(["abuse", "harassment", "violence", "fare_evasion", "other"] as PassengerReportCategory[]).map((c) => (
+                        <button key={c} onClick={() => setRepCat(c)} className={`min-h-8 rounded-full border px-2 text-[10px] capitalize ${repCat === c ? "border-error bg-error text-on-error" : "border-outline-variant bg-surface"}`}>{c.replace("_", " ")}</button>
+                      ))}
+                    </div>
+                    <input className="mb-2 w-full rounded-lg border border-outline-variant bg-surface p-2 text-sm" placeholder={t("optionalNote")} value={repText} onChange={(e) => setRepText(e.target.value)} />
+                    <button className="w-full rounded-lg bg-error py-2 text-sm font-semibold text-on-error" onClick={() => run(async () => {
+                      const n = await reportPassenger({ passengerId: who.id, busId, category: repCat, text: repText.trim() || undefined });
+                      setRepDone(n.reports_30d);
+                    }, t("sent"))}>{t("sendReport")}</button>
+                  </>
+                )}
               </div>
             )}
 

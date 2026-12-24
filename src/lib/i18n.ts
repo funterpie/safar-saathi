@@ -6,6 +6,8 @@ export type Lang = "en" | "ur";
 
 const dict = {
   en: {
+    mReports: "Reports", mRevenue: "Revenue", flaggedPassengers: "Flagged passengers", reportedBy: "Reported by", category: "Category", details: "Details", actions: "Actions", mNoReports: "No passenger reports yet", digitalRevenue: "Digital revenue", digitalBoardings: "Digital boardings", cashRidersTotal: "Cash riders", cashShare: "Cash share", pleaseReview: "please review", revenueNote: "Cash is allowed. This only highlights buses whose cash share is far above the fleet average.", crew: "Crew",
+    reportPassenger: "Report this passenger", passengerReported: "Report sent. Thank you — the manager will review it.", reportsIn30d: "reports in 30 days", sendReport: "Send report",
     transfer: "Transfer", rateNote: "1 PTS = Rs 80 · fares auto-deduct on boarding", topUpVia: "Top up via mobile wallet", instantIntent: "Instant Intent", paymentLink: "Create payment link", smsUssd: "SMS / USSD load", smsUssdHint: "Offline top-up without mobile data",
     appName: "Safar Saathi", signIn: "Sign in", signOut: "Sign out", email: "Email", password: "Password", loading: "Loading...",
     // passenger (Hunain)
@@ -61,7 +63,7 @@ const dict = {
     tellFamilyArrived: "Tell family I arrived", arrivedMsg: "I have reached safely.", speedNow: "Speed now", kmh: "km/h", riderSharing: "Rider is also sharing their phone location",
     // journey planner (added by Taha)
     planTitle: "Where to?", planFrom: "From", planTo: "To", useMyLocation: "My location", findRoute: "Find the best way", planSearching: "Planning your trip...", planNoRoute: "No way found between these places with the routes we know yet.",
-    planFastest: "Fastest", planFewest: "Fewest changes", planCheapest: "Cheapest", planChanges: "changes", planChange: "change", planTotal: "Total", planArrive: "Arrive about", planTake: "Take", planFromTo: "from", planTo2: "to", planStopsWord: "stops",
+    planDirect: "Direct", planFastest: "Fastest", planFewest: "Fewest changes", planCheapest: "Cheapest", planChanges: "changes", planChange: "change", planTotal: "Total", planArrive: "Arrive about", planTake: "Take", planFromTo: "from", planTo2: "to", planStopsWord: "stops",
     planWait: "Next bus in about", planWaitLive: "Next bus (live) in", planWalk: "Walk", planChangeAt: "Change buses at", planWalkToStop: "Walk to", planLiveNote: "Live data used for", planTyp: "Waiting time is typical where no live bus is known.", planTickets: "Each bus is a separate ticket.",
     // crew earnings (answer to "why would the crew want this app")
     earnedToday: "Earned today", fromBoardings: "From boardings", fromTopups: "From top-ups", crewEarningsNote: "Paid by the operator: 3% of every digital fare on your bus (driver 1%), plus commission on points you load.",
@@ -95,6 +97,8 @@ const dict = {
     mRpcPending: "Needs add_bus/add_stop RPC from backend — coming soon", status: "Status",
   },
   ur: {
+    mReports: "رپورٹس", mRevenue: "آمدنی", flaggedPassengers: "نشان زد مسافر", reportedBy: "رپورٹ کرنے والا", category: "قسم", details: "تفصیل", actions: "عمل", mNoReports: "ابھی کوئی رپورٹ نہیں", digitalRevenue: "ڈیجیٹل آمدنی", digitalBoardings: "ڈیجیٹل سواریاں", cashRidersTotal: "کیش مسافر", cashShare: "کیش حصہ", pleaseReview: "براہ کرم جائزہ لیں", revenueNote: "کیش کی اجازت ہے۔ یہ صرف ان بسوں کو نمایاں کرتا ہے جن کا کیش حصہ بیڑے کے اوسط سے کہیں زیادہ ہے۔", crew: "عملہ",
+    reportPassenger: "اس مسافر کی رپورٹ کریں", passengerReported: "رپورٹ بھیج دی گئی۔ شکریہ — منیجر جائزہ لے گا۔", reportsIn30d: "30 دن میں رپورٹس", sendReport: "رپورٹ بھیجیں",
     transfer: "منتقلی", rateNote: "1 PTS = Rs 80 · سوار ہونے پر کرایہ خودکار کٹتا ہے", topUpVia: "موبائل والیٹ سے ٹاپ اپ", instantIntent: "فوری انٹینٹ", paymentLink: "پیمنٹ لنک بنائیں", smsUssd: "SMS / USSD لوڈ", smsUssdHint: "بغیر انٹرنیٹ کے آف لائن ٹاپ اپ",
     appName: "سفر ساتھی", signIn: "لاگ ان", signOut: "لاگ آؤٹ", email: "ای میل", password: "پاس ورڈ", loading: "لوڈ ہو رہا ہے...",
     wallet: "والیٹ", myQr: "میرا کیو آر", trip: "سفر", history: "تاریخ", topUp: "پوائنٹس خریدیں", points: "پوائنٹس", gotOff: "میں اتر گیا",
@@ -141,7 +145,7 @@ const dict = {
     openInMaps: "بس کی لوکیشن گوگل میپس میں کھولیں", passedDest: "بس منزل کا اسٹاپ گزر چکی ہے", etaLiveTraffic: "لائیو ٹریفک", etaEstimated: "اندازاً", onTimeFree: "سڑکیں رواں ہیں", slowTraffic: "ٹریفک سست", heavyJam: "شدید جام",
     tellFamilyArrived: "گھر والوں کو بتائیں پہنچ گیا", arrivedMsg: "میں خیریت سے پہنچ گیا ہوں۔", speedNow: "موجودہ رفتار", kmh: "کلومیٹر/گھنٹہ", riderSharing: "مسافر اپنے فون کی لوکیشن بھی شیئر کر رہا ہے",
     planTitle: "کہاں جانا ہے؟", planFrom: "سے", planTo: "تک", useMyLocation: "میری لوکیشن", findRoute: "بہترین راستہ ڈھونڈیں", planSearching: "آپ کا سفر ترتیب دیا جا رہا ہے...", planNoRoute: "ہمارے موجودہ روٹس میں ان جگہوں کے درمیان راستہ نہیں ملا۔",
-    planFastest: "سب سے تیز", planFewest: "کم سے کم تبدیلی", planCheapest: "سب سے سستا", planChanges: "تبدیلیاں", planChange: "تبدیلی", planTotal: "کل", planArrive: "تقریباً پہنچیں گے", planTake: "بس لیں", planFromTo: "سے", planTo2: "تک", planStopsWord: "اسٹاپ",
+    planDirect: "سیدھا", planFastest: "سب سے تیز", planFewest: "کم سے کم تبدیلی", planCheapest: "سب سے سستا", planChanges: "تبدیلیاں", planChange: "تبدیلی", planTotal: "کل", planArrive: "تقریباً پہنچیں گے", planTake: "بس لیں", planFromTo: "سے", planTo2: "تک", planStopsWord: "اسٹاپ",
     planWait: "اگلی بس تقریباً", planWaitLive: "اگلی بس (لائیو)", planWalk: "پیدل چلیں", planChangeAt: "بس بدلیں", planWalkToStop: "پیدل جائیں", planLiveNote: "لائیو ڈیٹا استعمال ہوا", planTyp: "جہاں لائیو بس معلوم نہیں وہاں عام انتظار کا وقت لیا گیا ہے۔", planTickets: "ہر بس کا الگ ٹکٹ ہے۔",
     earnedToday: "آج کی کمائی", fromBoardings: "سواریوں سے", fromTopups: "ٹاپ اپ سے", crewEarningsNote: "آپریٹر کی طرف سے ادائیگی: آپ کی بس کے ہر ڈیجیٹل کرایے کا 3% (ڈرائیور کا 1%)، اور آپ کے ڈالے گئے پوائنٹس پر کمیشن۔",
     voiceHeard: "سنا گیا (دیکھ لیں، پھر بھیجیں)",

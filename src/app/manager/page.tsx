@@ -4,21 +4,24 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, LogOut, MapPin, Megaphone, Siren } from "lucide-react";
 import {
-  getDriverScorecard, listBuses, onTableChange, resolveRoadCut, sendNextBus, signOut, updateComplaint,
+  getCrewScorecard, listBuses, onTableChange, resolveRoadCut, sendNextBus, signOut, updateComplaint,
 } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
 import { useRequireRole } from "@/lib/useProfile";
 import { useT, type Key } from "@/lib/i18n";
-import type { Bus, BusStopTime, Complaint, DispatchAlert, DriverScore, Problem, Profile, RoadReport, Route, Stop, Trip } from "@/lib/supabase/types";
+import type { Bus, BusStopTime, Complaint, DispatchAlert,Problem, Profile, RoadReport, Route, Stop, Trip } from "@/lib/supabase/types";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import CommissionPanel from "./_components/CommissionPanel";
 import LiveMap from "./_components/LiveMap";
+import ReportsPanel from "./_components/ReportsPanel";
+import RevenuePanel from "./_components/RevenuePanel";
 
 
-type Tab = "fleet" | "map" | "complaints" | "drivers" | "commissions" | "problems" | "manage";
+type Tab = "fleet" | "map" | "complaints" | "reports" | "drivers" | "revenue" | "commissions" | "problems" | "manage";
 const TABS: { id: Tab; icon: string; key: Key }[] = [
   { id: "fleet", icon: "directions_bus", key: "mFleet" }, { id: "map", icon: "map", key: "mMap" },
-  { id: "complaints", icon: "inbox", key: "mComplaints" }, { id: "drivers", icon: "verified_user", key: "mDrivers" },
+  { id: "complaints", icon: "inbox", key: "mComplaints" }, { id: "reports", icon: "flag", key: "mReports" }, { id: "drivers", icon: "verified_user", key: "mDrivers" },
+  { id: "revenue", icon: "payments", key: "mRevenue" },
   { id: "commissions", icon: "payments", key: "mCommissions" },
   { id: "problems", icon: "report", key: "mProblems" }, { id: "manage", icon: "settings", key: "mManage" },
 ];
@@ -38,7 +41,7 @@ export default function ManagerPage() {
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [problems, setProblems] = useState<Problem[]>([]);
   const [roads, setRoads] = useState<RoadReport[]>([]);
-  const [scores, setScores] = useState<DriverScore[]>([]);
+  const [scores, setScores] = useState<{ person_id: string; person_name: string; role: string; bus_number: string | null; total: number; open: number; harassment: number; rash_driving: number }[]>([]);
   const [stops, setStops] = useState<Stop[]>([]);
   const [times, setTimes] = useState<BusStopTime[]>([]);
   const [sosTrips, setSosTrips] = useState<Trip[]>([]);
@@ -50,7 +53,7 @@ export default function ManagerPage() {
       listBuses(), supabase.from("routes").select("*"), supabase.from("dispatch_alerts").select("*").eq("handled", false),
       supabase.from("complaints").select("*").order("created_at", { ascending: false }).limit(50),
       supabase.from("problems").select("*").order("created_at", { ascending: false }).limit(30),
-      supabase.from("road_reports").select("*").eq("resolved", false), getDriverScorecard().catch(() => [] as DriverScore[]),
+      supabase.from("road_reports").select("*").eq("resolved", false), getCrewScorecard().catch(() => [] as typeof scores),
       supabase.from("stops").select("*"), supabase.from("bus_stop_times").select("*"),
       supabase.from("trips").select("*").not("sos_at", "is", null).is("ended_at", null),
       supabase.from("profiles").select("id,name"),
@@ -215,8 +218,8 @@ export default function ManagerPage() {
               </tr></thead>
               <tbody>
                 {scores.map((s) => (
-                  <tr key={s.driver_id} className={`border-b border-outline-variant last:border-0 ${s.harassment > 0 ? "bg-error-container/40" : ""}`}>
-                    <td className="p-3 font-semibold">{s.driver_name}</td>
+                  <tr key={s.person_id} className={`border-b border-outline-variant last:border-0 ${s.harassment > 0 ? "bg-error-container/40" : ""}`}>
+                    <td className="p-3 font-semibold">{s.person_name}<span className="ms-1 rounded bg-surface-container px-1.5 py-0.5 font-label text-[9px] uppercase">{s.role}</span></td>
                     <td className="p-3">{s.bus_number ?? "—"}</td>
                     <td className="p-3 tabular-nums">{s.total}</td><td className="p-3 tabular-nums">{s.open}</td>
                     <td className="p-3 tabular-nums">{s.rash_driving}</td><td className="p-3 tabular-nums">{s.harassment}</td>
@@ -227,6 +230,10 @@ export default function ManagerPage() {
             </table>
           </div>
         )}
+
+        {tab === "reports" && <ReportsPanel names={profiles} />}
+
+        {tab === "revenue" && <RevenuePanel />}
 
         {tab === "commissions" && <CommissionPanel />}
 
