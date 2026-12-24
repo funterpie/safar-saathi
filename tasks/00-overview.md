@@ -68,3 +68,18 @@ Top up, board by QR, open family link, mark bus full, manager dispatches next bu
 | 3 | 2-4 AM | Trip share link + location |
 | 4 | 4-6 AM | Testing; agent top-up if all works |
 | 5 | 6-8 AM | Feature freeze, seed data, pitch, backup video |
+
+---
+## v1.1 additions (see `docs/FEATURES-v1.1.md`)
+New RPCs (all in `supabase/migrations/0001_init.sql`):
+
+| RPC | Args | Returns | Who calls |
+|---|---|---|---|
+| `report_road_cut` | `kind text, lat float8, lng float8, note text, route_id uuid default null` | report id | anyone signed in |
+| `resolve_road_cut` | `report_id uuid` | void | manager |
+| `trigger_sos` | `trip_id uuid` | void; flags trip | passenger |
+| `get_trip_public` now also returns `sos boolean`, `rider_lat`, `rider_lng`, `route_code` | | | family |
+
+New tables: `routes(id,code,name,color)`, `road_reports(id,reporter_id,kind,lat,lng,note,route_id,created_at,expires_at,resolved)`. `trips` gets `destination_stop_id`, `sos_at`. `buses` gets `current_stop_seq`.
+Bonus rule: `board_trip` adds a +1 `bonus` point entry when bus load is under 40% at boarding.
+i18n: dictionary in `src/lib/i18n.ts` (Taha creates the skeleton; everyone adds keys for their own screens).
