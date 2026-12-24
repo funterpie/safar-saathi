@@ -6,7 +6,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const MAX_BASE64_CHARS = 3_000_000; // about 2 MB of audio
 const TAGS = ["breakdown", "accident", "traffic", "road_cut", "harassment", "medical", "overcrowding", "other"];
 const ROAD_KINDS = ["water", "gas", "power", "telecom", "construction", "accident", "other"];
