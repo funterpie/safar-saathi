@@ -1,99 +1,179 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import dynamic from "next/dynamic";
-import { agentTopUp, myCommission, resolveQr, signOut } from "@/lib/api";
+import { Landmark, Loader2, QrCode, ScanLine } from "lucide-react";
+import { agentTopUp, myCommission, passengerLookup, signOut } from "@/lib/api";
+import { supabase } from "@/lib/supabase/client";
 import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
-import type { AgentTopUpResult, CommissionSummary, PassengerLookup } from "@/lib/supabase/types";
+import type { CommissionSummary } from "@/lib/supabase/types";
 import LanguageToggle from "@/components/ui/LanguageToggle";
+import QrScanner from "@/components/ui/QrScanner";
 
-const QrScanner = dynamic(() => import("@/components/ui/QrScanner"), { ssr: false });
-const AMOUNTS = [100, 200, 500, 1000];
+interface AgentPassenger { id: string; name: string; points: number }
 
-/** Cash counter: scan the passenger's QR, take cash, add points. Agent float (their own points) is deducted. */
 export default function AgentPage() {
   const router = useRouter();
-  const { t } = useT();
-  const { profile, ready, refresh } = useRequireRole(["agent", "manager"]);
-  const [scanning, setScanning] = useState(false);
-  const [typed, setTyped] = useState("");
-  const [who, setWho] = useState<PassengerLookup | null>(null);
-  const [pkr, setPkr] = useState(200);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [done, setDone] = useState<AgentTopUpResult | null>(null);
+  const { t, lang } = useT();
+  const { profile, ready } = useRequireRole(["agent", "manager"]);
+  const [passengers, setPassengers] = useState<AgentPassenger[]>([]);
+  const [assignedError, setAssignedError] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [sel, setSel] = useState<{ id: string; name: string; points: number } | null>(null);
+  const [code, setCode] = useState("");
+  const [pkr, setPkr] = useState(160);
   const [busy, setBusy] = useState(false);
-  const last = useRef("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [receipt, setReceipt] = useState<{ no: string; name: string; id: string; pts: number; pkr: number; bal: number; comm: number } | null>(null);
   const [comm, setComm] = useState<CommissionSummary | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true); setAssignedError(false);
+    try {
+      const { data, error } = await supabase.from("profiles").select("id,name,points").eq("role", "passenger").order("name").limit(50);
+      if (error) throw error;
+      setPassengers((data ?? []).map((p) => ({ id: p.id as string, name: (p.name as string) ?? "—", points: Number(p.points ?? 0) })));
+    } catch { setAssignedError(true); } finally { setLoading(false); }
+  }, []);
   const loadComm = useCallback(() => { myCommission().then(setComm).catch(() => {}); }, []);
-  useEffect(() => { const first = setTimeout(loadComm, 0); return () => clearTimeout(first); }, [loadComm]);
+  useEffect(() => { if (profile) { setTimeout(load, 0); setTimeout(loadComm, 0); } }, [profile, load, loadComm]);
 
-  async function found(text: string) {
-    if (text === last.current) return;
-    last.current = text; setTimeout(() => { last.current = ""; }, 3000);
-    setScanning(false); setDone(null); setMsg(null);
-    try { setWho(await resolveQr(text)); } catch (e) { setWho(null); setMsg({ ok: false, text: (e as Error).message }); }
+  async function select(p: { id: string; name: string; points: number }) { setSel(p); setMsg(null); }
+  async function scan(text: string) {
+    try { const p = await passengerLookup(text); if (p) select(p); else setMsg({ ok: false, text: "Not found" }); } catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
   }
-
-  async function confirm() {
-    if (!who) return;
-    setBusy(true); setMsg(null);
-    try { setDone(await agentTopUp(who.id, pkr)); setWho(null); setTyped(""); refresh(); loadComm(); }
-    catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
-    finally { setBusy(false); }
+  async function doTopUp() {
+    if (!sel) return;
+    setBusy(true); setMsg(null); setReceipt(null);
+    try {
+      const r = await agentTopUp(sel.id, pkr);
+      setReceipt({ no: `#AGT-${Date.now().toString(36).toUpperCase()}`, name: r.passenger, id: sel.id.slice(0, 8).toUpperCase(), pts: r.points_added, pkr: r.pkr, bal: r.balance, comm: r.commission_pkr });
+      setMsg({ ok: true, text: `${r.passenger}: +${r.points_added} PTS` }); load(); loadComm();
+    } catch (e) { setMsg({ ok: false, text: (e as Error).message }); } finally { setBusy(false); }
   }
 
   if (!ready || !profile) return <main className="p-6">{t("loading")}</main>;
-  const btn = "min-h-12 rounded-xl px-4 py-3 font-semibold active:scale-95 disabled:opacity-40";
-  const points = pkr / 80;
 
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4 p-4 pb-24">
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">{t("agentTitle")}</h1>
-        <div className="flex items-center gap-2">
-          <LanguageToggle />
-          <button className="text-sm underline" onClick={async () => { await signOut(); router.replace("/login"); }}>{t("signOut")}</button>
+    <div className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-background p-4 pb-8 font-body text-on-surface" dir={lang === "ur" ? "rtl" : "ltr"}>
+      <header className="flex items-center justify-between pb-3 pt-5">
+        <div className="flex items-center gap-3">
+          <div className="grid size-10 place-items-center rounded-lg bg-secondary-container text-on-secondary-container"><Landmark className="size-5" /></div>
+          <div>
+            <p className="font-label text-[10px] uppercase text-on-surface-variant">{t("kioskAgent")} · {profile.name}</p>
+            <h1 className="font-headline text-xl font-semibold">{t("agentPortal")}</h1>
+          </div>
+        </div>
+        <div className="flex items-center gap-2"><LanguageToggle />
+          <button onClick={async () => { await signOut(); router.replace("/login"); }} className="grid size-10 place-items-center rounded-full bg-surface-container-lowest">⎋</button>
         </div>
       </header>
 
-      <section className="rounded-2xl bg-slate-900 p-4 text-white">
-        <p className="text-sm opacity-70">{t("floatLabel")} · {profile.name}</p>
-        <p className="text-4xl font-bold">{Number(profile.points).toFixed(2)} <span className="text-lg">{t("pts")}</span></p>
-        <p className="opacity-80">{t("worth")} {t("rs")} {Math.round(Number(profile.points) * 80)}</p>
-        {comm && <p className="mt-2 rounded-lg bg-white/10 p-2 text-sm">{t("commissionToday")}: {t("rs")} {comm.today_pkr} ({comm.today_count}) · {t("commissionPending")}: {t("rs")} {comm.pending_pkr}</p>}
-      </section>
+      {msg && <p role="status" className={`mb-3 rounded-xl p-3 text-sm font-medium ${msg.ok ? "bg-success-container text-on-success-container" : "bg-error-container text-on-error-container"}`}>{msg.text}</p>}
 
-      {msg && <p role="status" className={`rounded-xl p-3 font-medium ${msg.ok ? "bg-green-100 text-green-900" : "bg-red-100 text-red-900"}`}>{msg.text}</p>}
-      {done && (
-        <p role="status" className="rounded-xl bg-green-100 p-3 font-medium text-green-900">
-          ✓ {done.passenger}: +{done.points_added} {t("pointsAdded")} ({t("rs")} {done.pkr}) · {t("balance")} {done.balance} · {t("commissionToday")} +{t("rs")} {done.commission_pkr}
-        </p>
+      {assignedError && (
+        <div className="mb-3 flex items-center justify-between rounded-xl bg-error-container p-3 text-sm text-on-error-container">
+          {t("cantLoadPassengers")}<button className="font-semibold underline" onClick={load}>{t("retry")}</button>
+        </div>
       )}
 
-      <section className="rounded-2xl border p-4">
-        <p className="mb-2 font-semibold">{t("scanToTopUp")}</p>
-        <button className={`${btn} w-full bg-slate-900 text-white`} onClick={() => setScanning(!scanning)}>{scanning ? t("stopScan") : t("scanPassenger")}</button>
-        {scanning && <div className="mt-3"><QrScanner onResult={found} /></div>}
-        <div className="mt-3 flex gap-2">
-          <input className="min-w-0 flex-1 rounded-xl border p-3" placeholder={t("typeCode")} value={typed} onChange={(e) => setTyped(e.target.value.trim())} />
-          <button className={`${btn} bg-slate-200`} onClick={() => typed && found(typed)}>OK</button>
-        </div>
-      </section>
-
-      {who && (
-        <section className="flex flex-col gap-3 rounded-2xl border-2 border-blue-500 p-4">
-          <p className="text-lg font-bold">{who.name}</p>
-          <p className="text-sm text-slate-500">{t("balance")}: {Number(who.points).toFixed(2)} {t("pts")}</p>
-          <label className="text-sm font-medium">{t("amountPkr")}</label>
-          <div className="grid grid-cols-4 gap-2">
-            {AMOUNTS.map((a) => <button key={a} onClick={() => setPkr(a)} className={`min-h-12 rounded-xl border font-semibold ${pkr === a ? "bg-blue-600 text-white" : "bg-white"}`}>{a}</button>)}
+      {/* Float + commission summary */}
+      {comm && (
+        <div className="mb-3 grid grid-cols-3 gap-2">
+          <div className="col-span-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-3">
+            <p className="font-label text-[10px] uppercase text-on-surface-variant">{t("agentFloat")}</p>
+            <p className="font-display text-lg font-bold">{Number(profile.points).toFixed(1)} PTS</p>
+            <p className="font-label text-xs text-on-surface-variant">{t("rs")} {Math.round(profile.points * 80)}</p>
           </div>
-          <input type="number" min={20} max={5000} step={20} className="rounded-xl border p-3" value={pkr} onChange={(e) => setPkr(Number(e.target.value))} />
-          <p className="rounded-lg bg-blue-50 p-2 text-center font-bold">{t("rs")} {pkr} = {points} {t("pts")}</p>
-          <button disabled={busy || pkr < 20 || pkr % 20 !== 0} onClick={confirm} className={`${btn} bg-green-600 text-white`}>{t("addPoints")}</button>
+          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-3">
+            <p className="font-label text-[10px] uppercase text-on-surface-variant">{t("todayCommission")}</p>
+            <p className="font-headline text-lg font-bold text-secondary">{t("rs")} {comm.today_pkr}</p>
+            <p className="font-label text-[10px] text-on-surface-variant">{comm.today_count} {t("topups")}</p>
+          </div>
+          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-3">
+            <p className="font-label text-[10px] uppercase text-on-surface-variant">{t("pendingPayout")}</p>
+            <p className="font-headline text-lg font-bold">{t("rs")} {comm.pending_pkr}</p>
+            <p className="font-label text-[10px] text-on-surface-variant">{t("settledNightly")}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Success receipt */}
+      {receipt && (
+        <section className="mb-3 rounded-xl border border-success/40 bg-success-container p-4">
+          <div className="mb-1 flex items-center justify-between">
+            <div className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-full bg-success text-on-success">✓</span>
+              <h2 className="font-headline font-semibold text-on-success-container">{t("topupSuccess")}</h2></div>
+            <span className="font-label text-xs text-on-success-container">{receipt.no}</span>
+          </div>
+          <p className="text-sm text-on-success-container">`+${receipt.pts} PTS (Rs ${receipt.pkr}) → ${receipt.name} (${receipt.id}) · ${t("balance")} ${receipt.bal}`</p>
+          <p className="mt-1 font-label text-xs text-on-success-container">{t("commissionEarned")}: {t("rs")} {receipt.comm} ({t("kioskFee")})</p>
         </section>
       )}
-    </main>
+
+      {/* Scan + top-up flow */}
+      <section className="mb-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+        <h2 className="mb-2 font-headline text-base font-semibold">{t("topupPassenger")}</h2>
+        <QrScanner onResult={scan} />
+        <div className="mt-2 flex gap-2">
+          <input className="w-full rounded-lg border border-outline-variant bg-surface p-3 text-sm" placeholder={t("typeCode")} value={code} onChange={(e) => setCode(e.target.value)} />
+          <button className="grid w-11 place-items-center rounded-lg bg-surface-container-high" onClick={() => code.trim() && scan(code.trim())} aria-label={t("verify")}>Go</button>
+        </div>
+
+        {sel && (
+          <div className="mt-3 flex flex-col gap-2 rounded-lg bg-surface-container-low p-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-semibold">{sel.name}</p>
+                <p className="font-label text-xs text-on-surface-variant">ID: {sel.id.slice(0, 8).toUpperCase()}</p>
+              </div>
+              <p className="font-display text-lg font-bold">{Number(sel.points).toFixed(1)} PTS</p>
+            </div>
+            <p className="font-label text-[10px] uppercase text-on-surface-variant">{t("amountPkr")}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {[80, 160, 400].map((a) => (
+                <button key={a} onClick={() => setPkr(a)} className={`min-h-11 rounded-lg border font-semibold ${pkr === a ? "border-primary bg-primary text-on-primary" : "border-outline-variant bg-surface"}`}>{t("rs")} {a}</button>
+              ))}
+            </div>
+            <div className="flex items-center justify-between rounded-lg bg-surface p-2">
+              <span className="text-xs">{t("pointsPreview")}</span>
+              <span className="font-bold">{(pkr / 80).toFixed(1)} PTS</span>
+            </div>
+            <button onClick={doTopUp} disabled={busy} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary font-semibold text-on-primary disabled:opacity-50">
+              {busy ? <Loader2 className="size-5 animate-spin" /> : <QrCode className="size-5" />}
+              {t("confirmCashTopup")}
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Assigned passengers */}
+      <section className="flex-1 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="font-headline text-base font-semibold">{t("assignedPassengers")} ({passengers.length})</h2>
+          <span className="font-label text-xs text-on-surface-variant">{t("tapToSelect")}</span>
+        </div>
+        {loading ? (
+          <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-lg bg-surface-container-high" />)}</div>
+        ) : passengers.length === 0 ? (
+          <div className="py-8 text-center">
+            <ScanLine className="mx-auto mb-2 size-8 text-on-surface-variant" />
+            <p className="font-headline font-semibold">{t("noPassengers")}</p>
+            <p className="mt-1 text-sm text-on-surface-variant">{t("noPassengersHint")}</p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-outline-variant/60">
+            {passengers.map((p) => (
+              <li key={p.id}>
+                <button onClick={() => select({ id: p.id, name: p.name, points: p.points })} className="flex w-full items-center justify-between py-2.5 text-start">
+                  <div><p className="text-sm font-medium">{p.name}</p><p className="font-label text-[10px] text-on-surface-variant">ID: {p.id.slice(0, 8).toUpperCase()}</p></div>
+                  <span className="font-headline text-sm font-bold">{p.points.toFixed(1)} PTS</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }

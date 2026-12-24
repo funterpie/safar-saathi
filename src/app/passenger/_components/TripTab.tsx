@@ -110,68 +110,68 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
     try { await endTrip(trip.id); setSharing(false); say(true, t("saved")); load(); onChanged(); } catch (e) { say(false, (e as Error).message); }
   }
 
-  if (trip === undefined) return <div className="h-48 animate-pulse rounded-2xl bg-slate-200" />;
+  if (trip === undefined) return <div className="h-48 animate-pulse rounded-2xl bg-surface-container-high" />;
 
   // crowd meter per route: highlight the emptiest bus
   const pct = (b: Bus) => Math.round((100 * b.rider_count) / b.capacity);
-  const level = (p: number) => p >= 90 ? { c: "bg-red-500", l: t("crowdFull") } : p >= 40 ? { c: "bg-amber-500", l: t("crowdFilling") } : { c: "bg-green-500", l: t("crowdEmpty") };
+  const level = (p: number) => p >= 90 ? { c: "bg-error", l: t("crowdFull") } : p >= 40 ? { c: "bg-warning text-on-warning", l: t("crowdFilling") } : { c: "bg-success", l: t("crowdEmpty") };
 
   return (
     <div className="flex flex-col gap-4">
-      {msg && <p role="status" className={`rounded-xl p-3 font-medium ${msg.ok ? "bg-green-100 text-green-900" : "bg-red-100 text-red-900"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`rounded-xl p-3 font-medium ${msg.ok ? "bg-success-container text-on-success-container" : "bg-error-container text-on-error-container"}`}>{msg.text}</p>}
 
       {trip ? (
-        <section className="flex flex-col gap-3 rounded-2xl border p-4">
+        <section className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
           <div className="flex items-center justify-between">
-            <div><p className="text-sm text-slate-500">{t("bus")}</p><p className="text-3xl font-bold">{bus?.number ?? "…"}</p></div>
-            <div className="text-end"><p className="text-sm text-slate-500">{t("fare")}</p><p className="text-3xl font-bold">{t("rs")} {trip.fare_pkr ?? ""}</p><p className="text-xs text-slate-500">{trip.fare} {t("pts")}{trip.distance_km != null ? ` · ${trip.distance_km} ${t("km")}` : ""}</p></div>
+            <div><p className="text-sm text-on-surface-variant">{t("bus")}</p><p className="text-3xl font-bold">{bus?.number ?? "…"}</p></div>
+            <div className="text-end"><p className="text-sm text-on-surface-variant">{t("fare")}</p><p className="text-3xl font-bold">{t("rs")} {trip.fare_pkr ?? ""}</p><p className="text-xs text-on-surface-variant">{trip.fare} {t("pts")}{trip.distance_km != null ? ` · ${trip.distance_km} ${t("km")}` : ""}</p></div>
           </div>
-          {dest && <p className="text-slate-600">→ {dest.name}</p>}
-          {eta && <p className="rounded-lg bg-blue-50 p-2 text-sm font-medium text-blue-900">{t("tripArrival")} {new Date(eta.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ({t("arrivesIn")} {Math.round(eta.minutes)} {t("minShort")}{eta.source === "estimate" ? ", " + t("estimate") : ""})</p>}
+          {dest && <p className="text-on-surface-variant">→ {dest.name}</p>}
+          {eta && <p className="rounded-lg bg-secondary-container p-2 text-sm font-medium text-on-secondary-container">{t("tripArrival")} {new Date(eta.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ({t("arrivesIn")} {Math.round(eta.minutes)} {t("minShort")}{eta.source === "estimate" ? ", " + t("estimate") : ""})</p>}
 
-          <button onClick={whatsapp} className="min-h-12 rounded-xl bg-green-600 font-semibold text-white active:scale-95">{t("sendToContact")}</button>
-          <label className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+          <button onClick={whatsapp} className="min-h-12 rounded-xl bg-success font-semibold text-on-success active:scale-95">{t("sendToContact")}</button>
+          <label className="flex items-center gap-3 rounded-xl bg-surface-container-low p-3">
             <input type="checkbox" className="h-5 w-5" checked={sharing} onChange={(e) => setSharing(e.target.checked)} />
             <span>{sharing ? t("sharingOn") : t("shareLive")}</span>
           </label>
-          <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="rounded-xl bg-slate-100 p-2 text-xs" aria-label={t("familyLink")} />
+          <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="rounded-xl bg-surface-container-low p-2 text-xs" aria-label={t("familyLink")} />
 
           {trip.sos_at ? (
-            <p className="rounded-xl bg-red-600 p-3 text-center font-bold text-white">🚨 SOS</p>
+            <p className="rounded-xl bg-error-container p-3 text-center font-bold text-on-error-container">🚨 SOS</p>
           ) : (
             <button
               onPointerDown={startHold} onPointerUp={cancelHold} onPointerLeave={cancelHold} onContextMenu={(e) => e.preventDefault()}
-              className={`min-h-16 select-none rounded-2xl font-bold text-white transition ${holding ? "scale-95 bg-red-800" : "bg-red-600"}`}
+              className={`min-h-16 select-none rounded-2xl font-bold text-white transition ${holding ? "scale-95 bg-error/80" : "bg-error"}`}
             >
               🚨 {t("sos")} · {t("holdSos")}
             </button>
           )}
 
           {dest && (
-            <div className="rounded-xl bg-slate-50 p-3">
-              <p className="mb-2 text-sm font-medium">{t("rateDestination")} {safety[dest.id] && <span className="text-slate-500">(★ {safety[dest.id].avg}, {safety[dest.id].votes})</span>}</p>
-              <div className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => rate(n)} className="min-h-11 flex-1 rounded-lg bg-white text-lg shadow-sm active:scale-95">{n}★</button>)}</div>
+            <div className="rounded-xl bg-surface-container-low p-3">
+              <p className="mb-2 text-sm font-medium">{t("rateDestination")} {safety[dest.id] && <span className="text-on-surface-variant">(★ {safety[dest.id].avg}, {safety[dest.id].votes})</span>}</p>
+              <div className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => rate(n)} className="min-h-11 flex-1 rounded-lg bg-surface text-lg shadow-sm active:scale-95">{n}★</button>)}</div>
             </div>
           )}
 
           <button onClick={() => setShowComplaint(!showComplaint)} className="min-h-12 rounded-xl border font-medium">{t("complaint")}</button>
           {showComplaint && (
-            <div className="flex flex-col gap-2 rounded-xl bg-amber-50 p-3">
+            <div className="flex flex-col gap-2 rounded-xl bg-warning-container p-3">
               <p className="font-medium">{t("complainTitle")}</p>
               <div className="flex flex-wrap gap-2">
                 {CATEGORIES.map((c) => (
-                  <button key={c.id} onClick={() => setCat(c.id)} className={`min-h-11 rounded-full border px-3 text-sm ${cat === c.id ? "bg-slate-900 text-white" : "bg-white"}`}>{c.key ? t(c.key) : c.label}</button>
+                  <button key={c.id} onClick={() => setCat(c.id)} className={`min-h-11 rounded-full border px-3 text-sm ${cat === c.id ? "bg-primary text-on-primary" : "bg-surface"}`}>{c.key ? t(c.key) : c.label}</button>
                 ))}
               </div>
               <textarea className="rounded-xl border p-2" rows={2} value={ctext} onChange={(e) => setCtext(e.target.value)} placeholder="Optional details" />
-              <button onClick={submitComplaint} className="min-h-12 rounded-xl bg-slate-900 font-semibold text-white">{t("send")}</button>
+              <button onClick={submitComplaint} className="min-h-12 rounded-xl bg-primary font-semibold text-on-primary">{t("send")}</button>
             </div>
           )}
 
-          <button onClick={leave} className="min-h-12 rounded-xl bg-slate-200 font-semibold">{t("gotOff")}</button>
+          <button onClick={leave} className="min-h-12 rounded-xl bg-surface-container-high font-semibold">{t("gotOff")}</button>
         </section>
       ) : (
-        <p className="rounded-2xl bg-blue-50 p-4 text-blue-900">{t("noActiveTrip")}</p>
+        <p className="rounded-xl bg-secondary-container p-4 text-on-secondary-container">{t("noActiveTrip")}</p>
       )}
 
       <section className="flex flex-col gap-3">
@@ -181,7 +181,7 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
           const emptiest = rb.length > 1 ? rb.reduce((a, b) => (pct(b) < pct(a) ? b : a)) : null;
           return (
             <div key={r.id} className="rounded-2xl border p-3">
-              <p className="mb-2 text-sm font-medium text-slate-600">{r.code} · {r.name}</p>
+              <p className="mb-2 text-sm font-medium text-on-surface-variant">{r.code} · {r.name}</p>
               <div className="flex flex-col gap-3">
                 {rb.map((b) => {
                   const p = pct(b); const lv = level(p);
@@ -191,9 +191,9 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
                         <span className="font-semibold">{b.number}</span>
                         <span>{lv.l} · {b.rider_count}/{b.capacity}</span>
                       </div>
-                      <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-200"><div className={`h-full ${lv.c}`} style={{ width: `${Math.min(p, 100)}%` }} /></div>
-                      <p className="mt-1 text-xs text-pink-700">♀ {b.ladies_capacity - b.ladies_count} {t("seatsFree")}</p>
-                      {emptiest?.id === b.id && <p className="mt-1 text-xs font-medium text-green-700">★ {t("emptiest")}{p < 40 ? ` · ${t("bonusIfBoard")}` : ""}</p>}
+                      <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface-container-high"><div className={`h-full ${lv.c}`} style={{ width: `${Math.min(p, 100)}%` }} /></div>
+                      <p className="mt-1 text-xs text-secondary">♀ {b.ladies_capacity - b.ladies_count} {t("seatsFree")}</p>
+                      {emptiest?.id === b.id && <p className="mt-1 text-xs font-medium text-success">★ {t("emptiest")}{p < 40 ? ` · ${t("bonusIfBoard")}` : ""}</p>}
                     </div>
                   );
                 })}
