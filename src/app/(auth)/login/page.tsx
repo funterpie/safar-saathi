@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn, signUp } from "@/lib/api";
@@ -38,6 +39,7 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col justify-center gap-5 bg-background p-6 font-body text-on-surface">
       <div className="flex items-center justify-between">
+        <Image src="/logo.png" alt="Safar Saathi" width={88} height={88} priority className="mb-2 rounded-2xl" />
         <h1 className="font-display text-3xl font-bold">{t("appName")}</h1>
         <LanguageToggle />
       </div>
