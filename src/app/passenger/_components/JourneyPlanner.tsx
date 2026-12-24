@@ -162,6 +162,7 @@ export default function JourneyPlanner() {
                       {l.kind === "ride" && (<>
                         <p className="font-semibold">{t("planTake")} <span className="rounded px-1.5 py-0.5 text-[10px] font-bold text-white" style={{ background: l.color }}>{l.routeCode}</span>: {l.fromStop.name} <ArrowRight className="inline size-3.5" /> {l.toStop.name}</p>
                         <p className="text-xs text-on-surface-variant">{l.stopsCount} {t("planStopsWord")} · {l.minutes} {t("minShort")} · {l.km} {t("km")} · {t("rs")} {l.farePkr}</p>
+                        {l.pink && <p className="mt-0.5 inline-block rounded bg-pink-100 px-1.5 py-0.5 text-[11px] font-semibold text-pink-800">♀ {t("pinkOnRoute")}</p>}
                       </>)}
                       {l.kind === "wait" && <p className={`text-xs ${l.live ? "font-semibold text-secondary" : "text-on-surface-variant"}`}>{l.live ? t("planWaitLive") : t("planWait")} {l.minutes} {t("minShort")} ({l.routeCode}, {l.atName})</p>}
                       {l.kind === "walk" && (l.why === "transfer" && l.meters < 120
