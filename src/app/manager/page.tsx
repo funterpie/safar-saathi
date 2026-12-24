@@ -2,7 +2,6 @@
 // Manager control room: fleet table, dispatch alerts, live map, complaints, driver scorecard, problems, delays.
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import dynamic from "next/dynamic";
 import { AlertTriangle, CheckCircle2, LogOut, MapPin, Megaphone, Siren } from "lucide-react";
 import {
   getDriverScorecard, listBuses, onTableChange, resolveRoadCut, sendNextBus, signOut, updateComplaint,
@@ -12,10 +11,9 @@ import { useRequireRole } from "@/lib/useProfile";
 import { useT, type Key } from "@/lib/i18n";
 import type { Bus, BusStopTime, Complaint, DispatchAlert, DriverScore, Problem, Profile, RoadReport, Route, Stop, Trip } from "@/lib/supabase/types";
 import LanguageToggle from "@/components/ui/LanguageToggle";
-import type { MapMarker } from "@/components/ui/MapView";
 import CommissionPanel from "./_components/CommissionPanel";
+import LiveMap from "./_components/LiveMap";
 
-const MapView = dynamic(() => import("@/components/ui/MapView"), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-xl bg-surface-container" /> });
 
 type Tab = "fleet" | "map" | "complaints" | "drivers" | "commissions" | "problems" | "manage";
 const TABS: { id: Tab; icon: string; key: Key }[] = [
@@ -261,20 +259,9 @@ function MapTab({ buses, routes, stops, roads, sosTrips, profiles, busOf, onReso
   profiles: Record<string, string>; busOf: (id: string) => Bus | undefined; onResolve: (r: RoadReport) => void;
 }) {
   const { t } = useT();
-  const markers: MapMarker[] = [];
-  for (const b of buses) if (b.lat != null && b.lng != null) {
-    const p = Math.round((100 * b.rider_count) / b.capacity);
-    markers.push({ id: b.id, lat: b.lat, lng: b.lng, color: p >= 90 ? "#BF0715" : p >= 40 ? "#AC3400" : "#006D30", label: b.number });
-  }
-  for (const s of stops) markers.push({ id: s.id, lat: s.lat, lng: s.lng, color: "#77767B" });
-  for (const r of roads) markers.push({ id: `road-${r.id}`, lat: r.lat, lng: r.lng, color: "#BF0715", label: `${t("roadCut")}: ${r.kind}` });
-  for (const tr of sosTrips) {
-    const b = busOf(tr.bus_id);
-    if (b?.lat != null && b.lng != null) markers.push({ id: `sos-${tr.id}`, lat: b.lat, lng: b.lng, color: "#BF0715", label: `SOS ${profiles[tr.passenger_id] ?? ""}` });
-  }
   return (
     <div className="flex flex-col gap-4">
-      <div className="overflow-hidden rounded-xl border border-outline-variant"><MapView markers={markers} height={420} /></div>
+      <LiveMap buses={buses} routes={routes} stops={stops} roads={roads} sosTrips={sosTrips} profiles={profiles} busOf={busOf} />
       <div className="flex flex-col gap-2">
         {roads.map((r) => (
           <div key={r.id} className="flex items-center gap-3 rounded-xl border border-error/40 bg-error-container/40 p-3">

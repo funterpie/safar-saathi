@@ -124,3 +124,8 @@ Tables: `complaints`, `stop_safety_ratings`; `buses` gets `ladies_capacity`, `la
 - **Traffic is cached 15 s** (`get_traffic` was p95 14 s under 25 parallel reads before). 
 - **Stress test:** `node scripts/stress/stress.mjs` (needs `.env.local`; uses stress01..12@demo.test, password Stress#Test2026). 23 checks: double-spend, capacity race, repeat-scan race, agent float race, QR tokens, complaint limits, load, ledger integrity. Re-run it before the demo.
 - Fixed leftovers in the redesign: Home showed points as rupees and a 50-point low-balance warning; manager delays query/Invalid Date; passenger page admitted agents and lost the live wallet.
+
+## Live map + simulator (Taha)
+- Manager > Map tab is now `manager/_components/LiveMap.tsx`: each route's real road line (from `public/routes/<code>.json`) is coloured by traffic (green flowing, amber slow, red jam), stations (hover for name + km/h), buses (load % + speed), road cuts, SOS, plus a legend and the 3 slowest stations. `MapView` now takes `lines` and `fitKey`.
+- Traffic uses the **median** speed of buses seen near each station in the last 20 minutes (speeds over 80 km/h are treated as GPS jumps and dropped); stations with no data fall back to a labelled time-of-day estimate. ETA adds up every leg ahead of a bus, each slowed by the traffic there.
+- **Demo simulator:** `node scripts/simulate-bus.mjs --bus GL-2001 --route GL --start-km 4 --speed 32 --jam 6:9 --interval 4` drives a bus along the real road line as the driver (real pings, real server-computed speeds). It is a SIMULATION: say "simulated bus" in the pitch. Open the manager map while it runs and watch the jam appear.
