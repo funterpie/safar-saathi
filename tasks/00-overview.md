@@ -1,0 +1,70 @@
+# Safar Saathi Bus: Team Overview
+
+Hack Day: 24-25 Dec 2026. Source of truth: `docs/Safar Saathi Bus PRD.pdf`.
+Repo/app folder: `safar-saathi/` (Next.js App Router + TS + Tailwind).
+
+## Team
+| Person | Owns | Task file |
+|---|---|---|
+| Taha | Supabase, auth/roles, server functions (points!), realtime, Gemini voice, deploy, seed, pitch | 01-taha.md |
+| Hunain | Passenger + Family screens | 02-hunain.md |
+| Abdullah | Conductor/Driver + Manager screens | 03-abdullah.md |
+
+## Folder ownership (avoid merge conflicts)
+```
+src/app/(auth)/login            Taha
+src/app/passenger/*             Hunain
+src/app/trip/[token]            Hunain   (family view, no login)
+src/app/crew/*                  Abdullah (conductor + driver, one screen)
+src/app/manager/*               Abdullah
+src/lib/supabase/*              Taha     (clients, types)
+src/lib/api.ts                  Taha     (typed wrappers over the RPCs below)
+src/components/ui/*             shared, add only, never edit others' files
+supabase/migrations/*           Taha
+```
+
+## Git
+- Flow: `feat/<name>-<thing>` -> PR into `develop` -> PR `develop` into `main` (auto-deploys to Vercel). Full rules in `CONTRIBUTING.md`.
+- Small commits, pull `develop` before starting each sprint.
+- Never commit `.env.local`. Copy `.env.example` and fill in keys Taha shares privately.
+
+## Server contract (build UI against these; Taha implements first)
+Points change ONLY through these Postgres functions (call via `supabase.rpc`). Never update `users.points` from the client.
+
+| RPC | Args | Returns | Who calls |
+|---|---|---|---|
+| `top_up_points` | `amount int` | new balance | passenger (demo top-up) |
+| `board_trip` | `passenger_id uuid, bus_id uuid, destination_stop_id uuid` | `{trip_id, fare, share_token}` ; no-op if already boarded on same bus | conductor (after QR scan) |
+| `add_cash_rider` | `bus_id uuid` | new rider_count | conductor |
+| `remove_rider` | `bus_id uuid` | new rider_count | conductor |
+| `end_trip` | `trip_id uuid` | void | passenger ("I got off") |
+| `mark_bus_full` | `bus_id uuid` | void; creates `dispatch_alerts` row | conductor/driver |
+| `update_bus_stop` | `bus_id uuid, stop_id uuid, event 'reached'/'departed'` | void; stores actual time | driver |
+| `update_location` | `bus_id uuid, lat float8, lng float8` | void | driver |
+| `update_trip_location` | `share_token text, lat float8, lng float8` | void | passenger page |
+| `get_trip_public` | `share_token text` | bus number, last location, updated_at, ended | family (anon) |
+| `send_next_bus` | `alert_id uuid` | void; marks handled | manager |
+| `report_problem` | `bus_id uuid, text text, tag text` | void | driver |
+
+Tables: `users(id,name,role,points)`, `buses(id,number,route_id,capacity,rider_count,status,lat,lng,loc_updated_at)`, `stops(id,route_id,name,lat,lng,seq)`, `bus_stop_times(bus_id,stop_id,planned_at,actual_at)`, `trips(id,passenger_id,bus_id,boarded_at,ended_at,fare,share_token,last_lat,last_lng,last_loc_at)`, `point_entries(id,user_id,amount,type,created_at)`, `dispatch_alerts(id,bus_id,created_at,handled)`, `problems(id,bus_id,text,tag,created_at)`.
+
+## Rules to remember
+- Fare: short trip 1 pt, trip over half the route 2 pts (assumed rule). Passenger picks destination before boarding.
+- Repeat scan, same rider, same trip: deduct nothing.
+- Alert manager when rider_count >= 90% capacity or "Bus full" tapped.
+- Delay = actual stop time minus planned stop time.
+- Points are NOT real money. Label JazzCash top-up and SMS alerts "coming soon".
+- Camera scan may fail: always provide typed trip/QR code fallback.
+
+## Demo script (what we must nail)
+Top up, board by QR, open family link, mark bus full, manager dispatches next bus.
+
+## Timeline
+| Sprint | Time | Goal |
+|---|---|---|
+| 0 | 8-9 PM | Repo, DB, login, empty deploy |
+| 1 | 9 PM-12 AM | Wallet, passenger QR, conductor scan |
+| 2 | 12-2 AM | Bus full, manager dashboard, alert |
+| 3 | 2-4 AM | Trip share link + location |
+| 4 | 4-6 AM | Testing; agent top-up if all works |
+| 5 | 6-8 AM | Feature freeze, seed data, pitch, backup video |
