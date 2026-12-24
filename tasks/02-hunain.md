@@ -45,3 +45,8 @@ Top up -> show QR -> conductor boards you -> trip shows -> family link opens on 
 - [ ] **Stop safety**: show avg rating from `getStopSafety()` on stops, warn under 3.0, let rider rate 1-5 via `rateStopSafety`
 - [ ] First-time prompt for optional gender (`setGender`), skippable
 - [ ] Use `useProfile()` for the logged-in user, `useT()` for all strings. Add Urdu strings to `src/lib/i18n.ts` (your section)
+
+---
+## DONE by Taha (Dec 25): passenger + family screens
+Built: wallet + demo top-up (JazzCash/Easypaisa shown as coming soon), My QR, Trip tab (bus, fare, destination, WhatsApp share, live-location toggle, SOS press-and-hold, complaint with categories, destination stop safety rating, "I got off"), crowd meter + ladies seats + emptiest-bus hint, history, and the family page `/trip/[token]`. Files: `src/app/passenger/*`, `src/app/trip/[token]/page.tsx`, `src/components/ui/MapView.tsx`.
+Still open (small, anyone): gender prompt (`setGender`), road-cut report button for passengers (`reportRoadCut`), destination chosen by the passenger before boarding (needs a small backend change, currently the conductor picks it), restyle with Abdullah's design foundation.
