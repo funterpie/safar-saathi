@@ -16,6 +16,11 @@ const dict = {
     // safety + complaints (shared)
     complaint: "Complain", harassment: "Harassment", rashDriving: "Rash driving", rudeBehaviour: "Rude behaviour",
     ladiesSection: "Ladies section", rateStop: "Rate stop safety", roadCut: "Report road cut",
+    // crew screen (added by Taha)
+    selectBus: "Bus", riders: "Riders", ladiesSeats: "Ladies seats", scanPassenger: "Scan passenger", stopScan: "Close scanner",
+    destination: "Destination", board: "Board", typeCode: "Or paste passenger code", boarded: "Boarded", alreadyBoarded: "Already on this bus, nothing charged",
+    bonusPoint: "bonus point", fareCharged: "Fare", markReached: "Reached", markDeparted: "Departed", currentStop: "Stop", shareLocation: "Share bus location",
+    locationOn: "Location sharing is on", problemText: "Describe the problem", send: "Send", sent: "Sent", noBus: "No bus found",
   },
   ur: {
     appName: "سفر ساتھی", signIn: "لاگ ان", signOut: "لاگ آؤٹ", email: "ای میل", password: "پاس ورڈ", loading: "لوڈ ہو رہا ہے...",
@@ -25,6 +30,10 @@ const dict = {
     sendNextBus: "اگلی بس بھیجیں", cashRider: "نقد مسافر",
     complaint: "شکایت", harassment: "ہراسانی", rashDriving: "لاپرواہ ڈرائیونگ", rudeBehaviour: "بدتمیزی",
     ladiesSection: "خواتین کا حصہ", rateStop: "اسٹاپ کی حفاظت کی ریٹنگ", roadCut: "سڑک کھدائی کی اطلاع",
+    selectBus: "بس", riders: "مسافر", ladiesSeats: "خواتین کی نشستیں", scanPassenger: "مسافر اسکین کریں", stopScan: "اسکینر بند کریں",
+    destination: "منزل", board: "سوار کریں", typeCode: "یا مسافر کا کوڈ لکھیں", boarded: "سوار ہو گئے", alreadyBoarded: "پہلے سے سوار ہیں، کچھ نہیں کٹا",
+    bonusPoint: "بونس پوائنٹ", fareCharged: "کرایہ", markReached: "پہنچ گئے", markDeparted: "روانہ", currentStop: "اسٹاپ", shareLocation: "بس کی لوکیشن شیئر کریں",
+    locationOn: "لوکیشن شیئرنگ آن ہے", problemText: "مسئلہ بیان کریں", send: "بھیجیں", sent: "بھیج دیا", noBus: "کوئی بس نہیں ملی",
   },
 } as const;
 
