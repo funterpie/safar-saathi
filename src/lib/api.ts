@@ -84,3 +84,22 @@ export function onTableChange(table: string, cb: () => void) {
     .subscribe();
   return () => { supabase.removeChannel(ch); };
 }
+
+// ---- Gemini voice problem report (driver speaks, Gemini returns tag + clean text) ----
+export interface VoiceResult { text: string; tag: string; roadCut: { kind: RoadKind; place: string } | null }
+/** blob: audio from MediaRecorder. Then call reportProblem(busId, r.text, r.tag, "voice") with the result. */
+export async function analyzeVoiceReport(blob: Blob): Promise<VoiceResult> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("sign in required");
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  const res = await fetch("/api/problem-voice", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+    body: JSON.stringify({ audioBase64: btoa(bin), mimeType: (blob.type || "audio/webm").split(";")[0] }),
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error ?? "voice report failed");
+  return json as VoiceResult;
+}
