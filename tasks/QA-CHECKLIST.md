@@ -43,3 +43,9 @@ Mark each line PASS / FAIL and note what you saw. Test in English first, then re
 28. [ ] Sign out and in on each role: lands on the right screen. Passenger opening /manager is sent back to /passenger.
 29. [ ] Airplane mode on the passenger phone for 10 s then back: app recovers, QR refreshes.
 30. [ ] Camera permission denied on the conductor phone: typed-code box still works.
+
+## G. Crew earnings (new)
+31. [ ] Conductor screen top card shows "Earned today": after boarding a Rs 120 passenger on GL-2001 it goes up by **Rs 3.60** (driver's card by Rs 1.20).
+32. [ ] Conductor adds points for cash: the top-up commission part goes up (1% of the cash).
+33. [ ] Manager > Commissions: conductor and driver rows show From boardings and From top-ups; Mark paid zeroes Pending.
+34. [ ] Add 8 cash riders on one bus with only a couple of digital boardings: the manager Revenue overview flags that bus "review" (needs the Revenue tab from Abdullah; until then it is the API only).

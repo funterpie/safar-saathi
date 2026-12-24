@@ -3,13 +3,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import {
-  addCashRider, adjustLadiesCount, agentTopUp, boardTrip, listBuses, markBusFull, myCommission, onTableChange, quoteFare, removeRider, reportProblem, resolveQr, signOut,
+  addCashRider, adjustLadiesCount, agentTopUp, boardTrip, listBuses, markBusFull, myEarnings, onTableChange, quoteFare, removeRider, reportProblem, resolveQr, signOut,
   updateBusStop, updateLocation,
 } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
 import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
-import type { Bus, CommissionSummary, FareQuote, PassengerLookup, Stop } from "@/lib/supabase/types";
+import type { Bus, Earnings, FareQuote, PassengerLookup, Stop } from "@/lib/supabase/types";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 
 const QrScanner = dynamic(() => import("@/components/ui/QrScanner"), { ssr: false });
@@ -30,7 +30,7 @@ export default function CrewPage() {
   const [pickup, setPickup] = useState("");
   const [who, setWho] = useState<PassengerLookup | null>(null);
   const [topPkr, setTopPkr] = useState(200);
-  const [comm, setComm] = useState<CommissionSummary | null>(null);
+  const [comm, setComm] = useState<Earnings | null>(null);
   const [quoteRes, setQuoteRes] = useState<{ key: string; q: FareQuote | null; err?: string } | null>(null);
   const [stopSel, setStopSel] = useState("");
   const [problem, setProblem] = useState("");
@@ -109,7 +109,7 @@ export default function CrewPage() {
       setWho((w) => (w ? { ...w, points: r.balance } : w)); refresh(); loadComm();
     } catch (e) { say(false, (e as Error).message); }
   }
-  const loadComm = useCallback(() => { myCommission().then(setComm).catch(() => {}); }, []);
+  const loadComm = useCallback(() => { myEarnings().then(setComm).catch(() => {}); }, []);
   useEffect(() => { const first = setTimeout(loadComm, 0); return () => clearTimeout(first); }, [loadComm]);
 
   async function doBoard() {
@@ -139,7 +139,13 @@ export default function CrewPage() {
 
       {msg && <div role="status" className={`rounded-xl p-3 font-medium ${msg.ok ? "bg-green-100 text-green-900" : "bg-red-100 text-red-900"}`}>{msg.text}</div>}
 
-      {comm && <p className="rounded-xl bg-blue-50 p-2 text-sm">{t("commissionToday")}: {t("rs")} {comm.today_pkr} · {t("commissionPending")}: {t("rs")} {comm.pending_pkr} · {t("floatLabel")}: {Number(profile.points).toFixed(2)} {t("pts")}</p>}
+      {comm && (
+        <section className="rounded-xl bg-blue-50 p-3 text-sm">
+          <p className="text-lg font-bold">{t("earnedToday")}: {t("rs")} {comm.today_pkr}</p>
+          <p>{t("fromBoardings")}: {t("rs")} {comm.today_boarding_pkr} ({comm.boardings_today}) · {t("fromTopups")}: {t("rs")} {comm.today_topup_pkr} ({comm.topups_today})</p>
+          <p>{t("commissionPending")}: {t("rs")} {comm.pending_pkr} · {t("floatLabel")}: {Number(profile.points).toFixed(2)} {t("pts")}</p>
+        </section>
+      )}
 
       <select className="rounded-xl border p-3 text-lg" value={busId} onChange={(e) => setBusId(e.target.value)} aria-label={t("selectBus")}>
         {buses.map((b) => <option key={b.id} value={b.id}>{b.number}</option>)}
