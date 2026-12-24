@@ -1,0 +1,86 @@
+// Typed wrappers over the server functions (RPCs). ALL points/trip changes go through here.
+// Every function throws an Error with a readable message on failure.
+import { supabase } from "./supabase/client";
+import type {
+  BoardResult, Bus, ComplaintCategory, DriverScore, Profile, PublicTrip, RoadKind, StopSafety, Complaint,
+} from "./supabase/types";
+
+async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+// ---- auth / profile ----
+export async function signIn(email: string, password: string) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(error.message);
+}
+export async function signUp(email: string, password: string, name: string) {
+  const { error } = await supabase.auth.signUp({ email, password, options: { data: { name } } });
+  if (error) throw new Error(error.message);
+}
+export const signOut = () => supabase.auth.signOut();
+export async function getMyProfile(): Promise<Profile | null> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data, error } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+  if (error) throw new Error(error.message);
+  return data as Profile;
+}
+export const setLanguage = (lang: "en" | "ur") => rpc<void>("set_language", { p_lang: lang });
+export const setGender = (gender: "female" | "male" | "other") => rpc<void>("set_gender", { p_gender: gender });
+
+// ---- passenger ----
+export const topUpPoints = (amount: number) => rpc<number>("top_up_points", { p_amount: amount });
+export const endTrip = (tripId: string) => rpc<void>("end_trip", { p_trip: tripId });
+export const triggerSos = (tripId: string) => rpc<void>("trigger_sos", { p_trip: tripId });
+export const updateTripLocation = (token: string, lat: number, lng: number) =>
+  rpc<void>("update_trip_location", { p_token: token, p_lat: lat, p_lng: lng });
+export const fileComplaint = (a: { busId: string; category: ComplaintCategory; text?: string; tripId?: string; lat?: number; lng?: number }) =>
+  rpc<string>("file_complaint", { p_bus: a.busId, p_category: a.category, p_text: a.text ?? null, p_trip: a.tripId ?? null, p_lat: a.lat ?? null, p_lng: a.lng ?? null });
+export const rateStopSafety = (stopId: string, rating: number, note?: string) =>
+  rpc<void>("rate_stop_safety", { p_stop: stopId, p_rating: rating, p_note: note ?? null });
+export const getStopSafety = () => rpc<StopSafety[]>("get_stop_safety");
+
+// ---- family (no login needed) ----
+export const getTripPublic = (token: string) => rpc<PublicTrip | null>("get_trip_public", { p_token: token });
+
+// ---- crew (conductor / driver) ----
+export const boardTrip = (passengerId: string, busId: string, destinationStopId: string) =>
+  rpc<BoardResult>("board_trip", { p_passenger: passengerId, p_bus: busId, p_destination: destinationStopId });
+export const addCashRider = (busId: string) => rpc<number>("add_cash_rider", { p_bus: busId });
+export const removeRider = (busId: string) => rpc<number>("remove_rider", { p_bus: busId });
+export const adjustLadiesCount = (busId: string, delta: number) => rpc<number>("adjust_ladies_count", { p_bus: busId, p_delta: delta });
+export const markBusFull = (busId: string) => rpc<void>("mark_bus_full", { p_bus: busId });
+export const updateBusStop = (busId: string, stopId: string, event: "reached" | "departed") =>
+  rpc<void>("update_bus_stop", { p_bus: busId, p_stop: stopId, p_event: event });
+export const updateLocation = (busId: string, lat: number, lng: number) => rpc<void>("update_location", { p_bus: busId, p_lat: lat, p_lng: lng });
+export const reportProblem = (busId: string, text: string, tag = "other", source: "text" | "voice" = "text") =>
+  rpc<void>("report_problem", { p_bus: busId, p_text: text, p_tag: tag, p_source: source });
+
+// ---- shared ----
+export const reportRoadCut = (a: { kind: RoadKind; lat: number; lng: number; note?: string; routeId?: string }) =>
+  rpc<string>("report_road_cut", { p_kind: a.kind, p_lat: a.lat, p_lng: a.lng, p_note: a.note ?? null, p_route: a.routeId ?? null });
+
+// ---- manager ----
+export const sendNextBus = (alertId: string) => rpc<void>("send_next_bus", { p_alert: alertId });
+export const resolveRoadCut = (reportId: string) => rpc<void>("resolve_road_cut", { p_report: reportId });
+export const updateComplaint = (id: string, status: Complaint["status"], note?: string) =>
+  rpc<void>("update_complaint", { p_id: id, p_status: status, p_note: note ?? null });
+export const getDriverScorecard = () => rpc<DriverScore[]>("get_driver_scorecard");
+
+// ---- reads (RLS protects these; use .select directly or these helpers) ----
+export async function listBuses(): Promise<Bus[]> {
+  const { data, error } = await supabase.from("buses").select("*").order("number");
+  if (error) throw new Error(error.message);
+  return data as Bus[];
+}
+
+/** Subscribe to realtime changes on a table. Returns an unsubscribe function. */
+export function onTableChange(table: string, cb: () => void) {
+  const ch = supabase.channel(`rt-${table}-${Math.random().toString(36).slice(2)}`)
+    .on("postgres_changes", { event: "*", schema: "public", table }, cb)
+    .subscribe();
+  return () => { supabase.removeChannel(ch); };
+}

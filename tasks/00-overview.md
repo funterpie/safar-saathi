@@ -83,3 +83,13 @@ New RPCs (all in `supabase/migrations/0001_init.sql`):
 New tables: `routes(id,code,name,color)`, `road_reports(id,reporter_id,kind,lat,lng,note,route_id,created_at,expires_at,resolved)`. `trips` gets `destination_stop_id`, `sos_at`. `buses` gets `current_stop_seq`.
 Bonus rule: `board_trip` adds a +1 `bonus` point entry when bus load is under 40% at boarding.
 i18n: dictionary in `src/lib/i18n.ts` (Taha creates the skeleton; everyone adds keys for their own screens).
+
+---
+## v1.2 additions: complaints + women safety (migration `0003`)
+Already live on Supabase. Use the wrappers in `src/lib/api.ts` (all typed): `fileComplaint`, `updateComplaint`, `getDriverScorecard`, `rateStopSafety`, `getStopSafety`, `adjustLadiesCount`, `setGender`. Row types in `src/lib/supabase/types.ts`.
+Tables: `complaints`, `stop_safety_ratings`; `buses` gets `ladies_capacity`, `ladies_count`; `profiles` gets `gender`.
+
+## Core is already done by Taha (pull `develop`)
+- Login + role redirect, `src/lib/api.ts`, `src/lib/useProfile.ts`, `src/lib/i18n.ts` (`useT()`), `LanguageToggle`. `/passenger`, `/crew`, `/manager` are placeholders: **replace the page, keep the file path.**
+- Realtime helper: `onTableChange("buses", () => refetch())`.
+- Backend is tested end to end (top up, board, repeat scan, 90% alert, dispatch, SOS, complaints, and attack cases).

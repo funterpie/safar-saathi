@@ -51,3 +51,7 @@
 ## Status (24 Dec, late night)
 - Supabase project `safar-saathi` (ref `dqgxowqslrsepgberibe`, ap-south-1) is created. `0001_init.sql`, `0002_lock_internal_helpers.sql` and the seed are APPLIED.
 - Still to do: create demo users in Auth and set roles (snippet at bottom of `supabase/seed.sql`), Vercel deploy, share keys with teammates privately, end-to-end test of the RPCs with real users.
+
+## Update (24 Dec night)
+DONE: Supabase project + migrations 0001-0003 applied, demo users + roles, backend tested end to end, login + role redirect, `api.ts`, `useProfile`, `i18n.ts`, `LanguageToggle`.
+NEXT (me + Claude): Vercel deploy, Gemini voice route, then help Hunain/Abdullah where they are behind (take screens off their list in this file when you do).

@@ -37,3 +37,11 @@ Top up -> show QR -> conductor boards you -> trip shows -> family link opens on 
 - [ ] Sprint 3: family view turns red with "SOS" banner and rider's live location when `sos` is true
 - [ ] Sprint 3: "Report road cut" button on the passenger screen (kind picker, auto-fill location, note) calling `report_road_cut`
 - [ ] Sprint 4: every string through `useT()` and Urdu works with RTL on your screens
+
+---
+## v1.2 additions (complaints + women safety) — backend already live, just build UI
+- [ ] **Complain** button on current trip: category chips + optional text, calls `fileComplaint` (harassment is auto-priority; show a reassuring message)
+- [ ] **Ladies section** meter next to the crowd meter (`ladies_capacity - ladies_count` seats free)
+- [ ] **Stop safety**: show avg rating from `getStopSafety()` on stops, warn under 3.0, let rider rate 1-5 via `rateStopSafety`
+- [ ] First-time prompt for optional gender (`setGender`), skippable
+- [ ] Use `useProfile()` for the logged-in user, `useT()` for all strings. Add Urdu strings to `src/lib/i18n.ts` (your section)
