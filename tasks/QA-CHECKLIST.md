@@ -1,4 +1,4 @@
-# QA checklist (run on real phones). Demo accounts: passenger@, passenger2@, agent@, conductor@, driver@, manager@demo.test. Password in the team chat.
+# QA checklist (run on real phones at https://safar-sathi.muhammadtahasattar.com). Demo accounts: passenger@, passenger2@, agent@, conductor@, driver@, manager@demo.test. Password in the team chat.
 
 Mark each line PASS / FAIL and note what you saw. Test in English first, then repeat the starred (*) lines in Urdu.
 

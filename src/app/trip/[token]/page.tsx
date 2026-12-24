@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { ExternalLink, MapPinned, Navigation, Siren, TriangleAlert } from "lucide-react";
+import { Bus, ExternalLink, MapPinned, Navigation, Route, Siren, TriangleAlert } from "lucide-react";
 import { getTripPublic } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import type { PublicTrip } from "@/lib/supabase/types";
@@ -81,17 +81,23 @@ function FamilyTrip() {
         <>
           {trip.sos && !trip.ended && (
             <div role="alert" className="flex animate-pulse items-center gap-2 rounded-xl bg-error p-4 font-headline text-lg font-bold text-on-error">
-              <Siren className="size-6" />{t("sosAlert")}
+              <Siren className="size-6" /><span>{t("sosAlert")}</span><span className="ms-auto rounded bg-on-error/20 px-2 py-0.5 font-label text-[10px] font-bold">LIVE</span>
             </div>
           )}
-          <section className="flex items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
-            <div>
-              <p className="font-label text-xs uppercase text-on-surface-variant">{t("bus")}</p>
-              <p className="font-display text-2xl font-bold">{trip.bus_number}</p>
+          <section className="flex items-center justify-between rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+            <div className="flex items-center gap-3">
+              <span className="grid size-11 place-items-center rounded-xl bg-primary text-on-primary"><Bus className="size-5" /></span>
+              <div>
+                <p className="font-label text-[10px] uppercase text-on-surface-variant">{t("bus")}</p>
+                <p className="font-display text-2xl font-bold">{trip.bus_number}</p>
+              </div>
             </div>
-            <div className="text-end">
-              <p className="font-label text-xs uppercase text-on-surface-variant">{t("route")}</p>
-              <p className="font-display text-2xl font-bold">{trip.route_code}</p>
+            <div className="flex items-center gap-3 text-end">
+              <div>
+                <p className="font-label text-[10px] uppercase text-on-surface-variant">{t("route")}</p>
+                <p className="font-display text-2xl font-bold">{trip.route_code}</p>
+              </div>
+              <span className="grid size-11 place-items-center rounded-xl bg-secondary-container text-on-secondary-container"><Route className="size-5" /></span>
             </div>
           </section>
 
