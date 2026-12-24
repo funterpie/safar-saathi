@@ -61,7 +61,7 @@ export default function PassengerPage() {
         {tab === "home" && <HomeTab profile={profile} onGoTab={setTab} />}
         {tab === "qr" && <QrTab profile={profile} />}
         {tab === "trip" && <TripTab key={key} onChanged={changed} />}
-        {tab === "wallet" && <WalletTab key={key} profile={profile} onChanged={changed} />}
+        {tab === "wallet" && <WalletTab key={key} profile={profile} />}
         {tab === "safety" && <SafetyTab profile={profile} />}
       </main>
 
