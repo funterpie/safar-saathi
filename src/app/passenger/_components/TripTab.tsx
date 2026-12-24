@@ -168,6 +168,7 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
             </div>
           )}
 
+          <button onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`${t("arrivedMsg")} ${bus?.number ?? ""}`)}`, "_blank")} className="min-h-12 rounded-xl border font-semibold">{t("tellFamilyArrived")}</button>
           <button onClick={leave} className="min-h-12 rounded-xl bg-slate-200 font-semibold">{t("gotOff")}</button>
         </section>
       ) : (

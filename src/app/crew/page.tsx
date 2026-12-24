@@ -35,7 +35,7 @@ export default function CrewPage() {
   const [stopSel, setStopSel] = useState("");
   const [problem, setProblem] = useState("");
   const [tag, setTag] = useState("other");
-  const [sharing, setSharing] = useState(false);
+  const [sharing, setSharing] = useState(true); // the bus location is what families and ETA depend on: on by default
   const lastScan = useRef("");
 
   const bus = buses.find((b) => b.id === busId);
