@@ -7,7 +7,7 @@ import {
   updateBusStop, updateLocation,
 } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
-import { useProfile } from "@/lib/useProfile";
+import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
 import type { Bus, Stop } from "@/lib/supabase/types";
 import LanguageToggle from "@/components/ui/LanguageToggle";
@@ -19,7 +19,7 @@ const TAGS = ["breakdown", "accident", "traffic", "road_cut", "harassment", "med
 export default function CrewPage() {
   const router = useRouter();
   const { t } = useT();
-  const { profile, loading } = useProfile();
+  const { profile, ready } = useRequireRole(["conductor", "driver", "manager"]);
   const [buses, setBuses] = useState<Bus[]>([]);
   const [busId, setBusId] = useState<string>("");
   const [stops, setStops] = useState<Stop[]>([]);
@@ -94,9 +94,7 @@ export default function CrewPage() {
     } catch (e) { say(false, (e as Error).message); }
   }
 
-  if (loading) return <main className="p-6">{t("loading")}</main>;
-  if (!profile) { router.replace("/login"); return null; }
-  if (!["conductor", "driver", "manager"].includes(profile.role)) { router.replace("/"); return null; }
+  if (!ready || !profile) return <main className="p-6">{t("loading")}</main>;
 
   const pct = bus ? Math.round((100 * bus.rider_count) / bus.capacity) : 0;
   const btn = "min-h-12 rounded-xl px-4 py-3 font-semibold active:scale-95 disabled:opacity-40";

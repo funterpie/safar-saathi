@@ -16,7 +16,7 @@ Next.js 16 has breaking changes versus older versions: if unsure about an API, r
 - **Only edit files in the owner's folders** (table in `tasks/00-overview.md`). Shared UI: add new files in `src/components/ui/`, never rewrite others'.
 - **Backend is DONE and tested. Do not change `supabase/`** and do not write SQL. If something is missing, tell the user to ask Taha.
 - **Never update points, roles, riders or trips with `.from(...).update()/insert()`**. All writes go through the typed wrappers in `src/lib/api.ts` (they call Postgres functions). Reads can use `supabase.from(...).select()` (security rules protect data).
-- Current user: `useProfile()` from `src/lib/useProfile.ts`. Realtime: `onTableChange("buses", refetch)` from `src/lib/api.ts`.
+- Current user: on role screens use `useRequireRole([...roles])` from `src/lib/useProfile.ts` (it handles login/role redirects safely); `useProfile()` elsewhere. **NEVER call `router.replace/push` while rendering** (causes an infinite redirect loop): only inside effects or event handlers. Realtime: `onTableChange("buses", refetch)` from `src/lib/api.ts`.
 - **Every visible string goes through `useT()`** from `src/lib/i18n.ts`. Add English AND Urdu entries to the dictionary (only in your own section, to avoid conflicts). Urdu is RTL: use logical Tailwind classes (`ms-`, `me-`, `ps-`, `pe-`, `text-start`) instead of left/right.
 - Mobile first: design for 390px wide, big touch targets (min 44px), clear loading / empty / error states.
 - Each page is a client component (`"use client"`). Leaflet maps must be loaded with `dynamic(() => import(...), { ssr: false })`.

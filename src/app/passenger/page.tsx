@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "@/lib/api";
-import { useProfile } from "@/lib/useProfile";
+import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import WalletTab from "./_components/WalletTab";
@@ -15,13 +15,11 @@ type Tab = "wallet" | "qr" | "trip" | "history";
 export default function PassengerPage() {
   const router = useRouter();
   const { t } = useT();
-  const { profile, loading, refresh } = useProfile();
+  const { profile, ready, refresh } = useRequireRole(["passenger", "agent"]);
   const [tab, setTab] = useState<Tab>("wallet");
   const [key, setKey] = useState(0); // bump to refetch history
 
-  if (loading) return <main className="mx-auto max-w-md p-4"><div className="h-40 animate-pulse rounded-2xl bg-slate-200" /></main>;
-  if (!profile) { router.replace("/login"); return null; }
-  if (!["passenger", "agent"].includes(profile.role)) { router.replace("/"); return null; }
+  if (!ready || !profile) return <main className="mx-auto max-w-md p-4"><div className="h-40 animate-pulse rounded-2xl bg-slate-200" /></main>;
 
   const changed = () => { refresh(); setKey((k) => k + 1); };
   const tabs: { id: Tab; icon: string; label: string }[] = [
