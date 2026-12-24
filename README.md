@@ -1,5 +1,7 @@
 # Safar Saathi Bus
 
+**Live:** https://safar-sathi.muhammadtahasattar.com  (backup: https://safar-saathi-tahas-projects-7bca5b4c.vercel.app)
+
 CodeStorm Hack Day Karachi, 24-25 Dec 2026. Pay by QR with points, share your trip with family, and help managers send the next bus sooner. Prototype for Peoples Bus Service-style routes. Points are not real money.
 
 ## Stack

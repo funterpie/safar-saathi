@@ -3,7 +3,7 @@
 You can do all of this from a phone + any browser. Nothing here needs your laptop.
 
 ## 1. QA on a real phone (most important, start now)
-Open the live site on your phone (Vercel link from Taha, or ask Taha to share the preview URL). Follow `tasks/QA-CHECKLIST.md` top to bottom with two phones or a phone + a friend's phone. For every failure, send in the group chat: **which step, what you expected, what happened, a screenshot**. Do not fix, just report: it keeps the code safe.
+Open the live site on your phone: https://safar-sathi.muhammadtahasattar.com (backup: https://safar-saathi-tahas-projects-7bca5b4c.vercel.app). Follow `tasks/QA-CHECKLIST.md` top to bottom with two phones or a phone + a friend's phone. For every failure, send in the group chat: **which step, what you expected, what happened, a screenshot**. Do not fix, just report: it keeps the code safe.
 
 ## 2. Pitch deck (Canva is fine) + 3-minute demo script
 Story to tell (one slide each):
