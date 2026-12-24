@@ -13,17 +13,21 @@ import { useT, type Key } from "@/lib/i18n";
 import type { Bus, BusStopTime, Complaint, DispatchAlert, DriverScore, Problem, Profile, RoadReport, Route, Stop, Trip } from "@/lib/supabase/types";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import type { MapMarker } from "@/components/ui/MapView";
+import CommissionPanel from "./_components/CommissionPanel";
 
 const MapView = dynamic(() => import("@/components/ui/MapView"), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-xl bg-surface-container" /> });
 
-type Tab = "fleet" | "map" | "complaints" | "drivers" | "problems" | "manage";
+type Tab = "fleet" | "map" | "complaints" | "drivers" | "commissions" | "problems" | "manage";
 const TABS: { id: Tab; icon: string; key: Key }[] = [
   { id: "fleet", icon: "directions_bus", key: "mFleet" }, { id: "map", icon: "map", key: "mMap" },
   { id: "complaints", icon: "inbox", key: "mComplaints" }, { id: "drivers", icon: "verified_user", key: "mDrivers" },
+  { id: "commissions", icon: "payments", key: "mCommissions" },
   { id: "problems", icon: "report", key: "mProblems" }, { id: "manage", icon: "settings", key: "mManage" },
 ];
 
 const catLabel = (c: Complaint["category"]) => c.replace(/_/g, " ");
+// planned_time is a time-of-day ("08:06:30"), not a timestamp: put it on today's date before comparing
+const plannedDate = (tm: string) => { const [h, m, s] = tm.split(":"); const d = new Date(); d.setHours(Number(h), Number(m), Math.floor(Number(s) || 0), 0); return d; };
 
 export default function ManagerPage() {
   const router = useRouter();
@@ -49,7 +53,7 @@ export default function ManagerPage() {
       supabase.from("complaints").select("*").order("created_at", { ascending: false }).limit(50),
       supabase.from("problems").select("*").order("created_at", { ascending: false }).limit(30),
       supabase.from("road_reports").select("*").eq("resolved", false), getDriverScorecard().catch(() => [] as DriverScore[]),
-      supabase.from("stops").select("*"), supabase.from("bus_stop_times").select("*").gte("planned_time", new Date(Date.now() - 864e5).toISOString()),
+      supabase.from("stops").select("*"), supabase.from("bus_stop_times").select("*"),
       supabase.from("trips").select("*").not("sos_at", "is", null).is("ended_at", null),
       supabase.from("profiles").select("id,name"),
     ]);
@@ -226,6 +230,8 @@ export default function ManagerPage() {
           </div>
         )}
 
+        {tab === "commissions" && <CommissionPanel />}
+
         {tab === "problems" && (
           <div className="flex flex-col gap-2">
             {problems.map((p) => {
@@ -324,12 +330,12 @@ function ManageTab({ routes, stops, times }: { routes: Route[]; stops: Stop[]; t
         <h2 className="mb-3 font-headline text-base font-semibold">{t("mDelays")}</h2>
         <div className="flex flex-col gap-1 text-sm">
           {times.slice(0, 15).map((x) => {
-            const late = x.reached_at && new Date(x.reached_at).getTime() - new Date(x.planned_time).getTime() > 5 * 60e3;
+            const late = x.reached_at && new Date(x.reached_at).getTime() - plannedDate(x.planned_time).getTime() > 5 * 60e3;
             return (
               <div key={`${x.bus_id}-${x.stop_id}`} className="flex justify-between border-b border-outline-variant py-1.5 last:border-0">
                 <span>{stops.find((s) => s.id === x.stop_id)?.name ?? x.stop_id.slice(0, 8)}</span>
                 <span className={late ? "font-semibold text-error" : "text-on-surface-variant"}>
-                  {t("mPlanned")}: {new Date(x.planned_time).toLocaleTimeString()} · {t("mActual")}: {x.reached_at ? new Date(x.reached_at).toLocaleTimeString() : "—"}{late ? " · " + t("mLate") : ""}
+                  {t("mPlanned")}: {plannedDate(x.planned_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · {t("mActual")}: {x.reached_at ? new Date(x.reached_at).toLocaleTimeString() : "—"}{late ? " · " + t("mLate") : ""}
                 </span>
               </div>
             );

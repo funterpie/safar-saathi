@@ -1,15 +1,14 @@
 "use client";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { agentTopUp, passengerLookup, signOut } from "@/lib/api";
+import { agentTopUp, myCommission, resolveQr, signOut } from "@/lib/api";
 import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
-import type { AgentTopUpResult, PassengerLookup } from "@/lib/supabase/types";
+import type { AgentTopUpResult, CommissionSummary, PassengerLookup } from "@/lib/supabase/types";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 
 const QrScanner = dynamic(() => import("@/components/ui/QrScanner"), { ssr: false });
-const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const AMOUNTS = [100, 200, 500, 1000];
 
 /** Cash counter: scan the passenger's QR, take cash, add points. Agent float (their own points) is deducted. */
@@ -25,20 +24,21 @@ export default function AgentPage() {
   const [done, setDone] = useState<AgentTopUpResult | null>(null);
   const [busy, setBusy] = useState(false);
   const last = useRef("");
+  const [comm, setComm] = useState<CommissionSummary | null>(null);
+  const loadComm = useCallback(() => { myCommission().then(setComm).catch(() => {}); }, []);
+  useEffect(() => { const first = setTimeout(loadComm, 0); return () => clearTimeout(first); }, [loadComm]);
 
   async function found(text: string) {
     if (text === last.current) return;
     last.current = text; setTimeout(() => { last.current = ""; }, 3000);
-    const id = text.match(UUID)?.[0];
-    if (!id) return setMsg({ ok: false, text: "Not a Safar Saathi QR" });
     setScanning(false); setDone(null); setMsg(null);
-    try { setWho(await passengerLookup(id)); } catch (e) { setWho(null); setMsg({ ok: false, text: (e as Error).message }); }
+    try { setWho(await resolveQr(text)); } catch (e) { setWho(null); setMsg({ ok: false, text: (e as Error).message }); }
   }
 
   async function confirm() {
     if (!who) return;
     setBusy(true); setMsg(null);
-    try { setDone(await agentTopUp(who.id, pkr)); setWho(null); setTyped(""); refresh(); }
+    try { setDone(await agentTopUp(who.id, pkr)); setWho(null); setTyped(""); refresh(); loadComm(); }
     catch (e) { setMsg({ ok: false, text: (e as Error).message }); }
     finally { setBusy(false); }
   }
@@ -61,12 +61,13 @@ export default function AgentPage() {
         <p className="text-sm opacity-70">{t("floatLabel")} · {profile.name}</p>
         <p className="text-4xl font-bold">{Number(profile.points).toFixed(2)} <span className="text-lg">{t("pts")}</span></p>
         <p className="opacity-80">{t("worth")} {t("rs")} {Math.round(Number(profile.points) * 80)}</p>
+        {comm && <p className="mt-2 rounded-lg bg-white/10 p-2 text-sm">{t("commissionToday")}: {t("rs")} {comm.today_pkr} ({comm.today_count}) · {t("commissionPending")}: {t("rs")} {comm.pending_pkr}</p>}
       </section>
 
       {msg && <p role="status" className={`rounded-xl p-3 font-medium ${msg.ok ? "bg-green-100 text-green-900" : "bg-red-100 text-red-900"}`}>{msg.text}</p>}
       {done && (
         <p role="status" className="rounded-xl bg-green-100 p-3 font-medium text-green-900">
-          ✓ {done.passenger}: +{done.points_added} {t("pointsAdded")} ({t("rs")} {done.pkr}) · {t("balance")} {done.balance}
+          ✓ {done.passenger}: +{done.points_added} {t("pointsAdded")} ({t("rs")} {done.pkr}) · {t("balance")} {done.balance} · {t("commissionToday")} +{t("rs")} {done.commission_pkr}
         </p>
       )}
 

@@ -5,6 +5,7 @@ import { listBuses, onTableChange } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n";
 import type { Bus as BusT, Profile, Route, Trip } from "@/lib/supabase/types";
+import StationsPanel from "./StationsPanel";
 
 export default function HomeTab({ profile, onGoTab }: { profile: Profile; onGoTab: (t: "qr" | "safety" | "trip") => void }) {
   const { t } = useT();
@@ -34,13 +35,13 @@ export default function HomeTab({ profile, onGoTab }: { profile: Profile; onGoTa
     <div className="flex flex-col gap-4">
       <section className="flex items-center justify-between rounded-xl bg-primary-container p-5 text-on-primary-container">
         <div>
-          <p className="font-label text-xs uppercase text-inverse-primary">{t("points")} · Rs. {profile.points}</p>
-          <p className="font-display text-4xl font-bold tabular-nums">{profile.points}</p>
+          <p className="font-label text-xs uppercase text-inverse-primary">{t("points")} · {t("rs")} {Math.round(Number(profile.points) * 80)}</p>
+          <p className="font-display text-4xl font-bold tabular-nums">{Number(profile.points).toFixed(2)}</p>
         </div>
         <Wallet className="size-7 text-secondary" />
       </section>
 
-      {profile.points < 50 && (
+      {Number(profile.points) < 1.5 && (
         <div className="flex items-center gap-3 rounded-xl border border-warning/40 bg-warning-container p-4">
           <ShieldAlert className="size-5 shrink-0 text-warning" />
           <div><p className="font-semibold">{t("lowBalanceTitle")}</p><p className="text-sm text-on-surface-variant">{t("lowBalanceHint")}</p></div>
@@ -73,9 +74,11 @@ export default function HomeTab({ profile, onGoTab }: { profile: Profile; onGoTa
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-container-high">
             <div className={`h-full rounded-full ${pct(emptiest) < 40 ? "bg-success" : pct(emptiest) < 90 ? "bg-warning" : "bg-error"}`} style={{ width: `${pct(emptiest)}%` }} />
           </div>
-          {pct(emptiest) < 40 && <p className="mt-2 font-label text-xs text-success">+1 {t("bonusPoint")} · {t("ladiesSeats")}: {emptiest.ladies_capacity - emptiest.ladies_count}</p>}
+          {pct(emptiest) < 40 && <p className="mt-2 font-label text-xs text-success">+0.25 {t("bonusPoint")} · {t("ladiesSeats")}: {emptiest.ladies_capacity - emptiest.ladies_count}</p>}
         </section>
       )}
+
+      <StationsPanel />
 
       <div className="grid grid-cols-2 gap-3">
         <button onClick={() => onGoTab("qr")} className="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 text-start font-semibold">

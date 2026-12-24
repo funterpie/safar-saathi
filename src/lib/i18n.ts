@@ -33,6 +33,11 @@ const dict = {
     howToAddPoints: "Add points with an authorised agent or counter: show your QR and pay cash. JazzCash and Easypaisa are coming soon.",
     fareTable: "Up to 15 km: Rs 80 (1 pt). Over 15 km: Rs 120 (1.5 pts).", rsPerPoint: "1 point = Rs 80", worth: "Worth", passenger: "Passenger",
     trafficTitle: "Traffic on route", free: "Flowing", slow: "Slow", jam: "Jam", estimate: "estimate", live: "live",
+    // rotating QR, stations/ETA, commission (added by Taha)
+    stops: "stops away", qrRefreshIn: "Refreshes in", qrNote: "This code changes every 30 seconds, so a screenshot will not work.", qrRefresh: "Refresh now", qrFailed: "Could not load your QR",
+    stationsTitle: "Stations and arrival times", chooseStation: "Tap a station to see when buses arrive", arrivesIn: "in", minShort: "min", scheduledAt: "Scheduled", noBusesComing: "No bus is heading here right now",
+    etaNote: "Arrival times use live bus speeds when available, otherwise a time-of-day estimate.", tripArrival: "Arrives about", commissionToday: "Commission today", commissionPending: "Pending payout", topupHere: "Add points (cash received)",
+    mCommissions: "Commissions", markPaid: "Mark paid", payoutDone: "Marked as paid", commissionNote: "Agents earn 2% and conductors 1% of the cash they load. Pay out outside the app, then mark paid.", earner: "Name", topupsCount: "Top-ups", moneyLoaded: "Loaded (Rs)", earned: "Earned (Rs)", pending: "Pending (Rs)",
     noHistory: "Nothing yet", fare: "Fare", bonus: "Bonus", topup: "Top-up", rateDestination: "How safe is your stop?", saved: "Saved", yourQr: "Show this to the conductor", yourCode: "Your code (backup)",
     // redesigned passenger UI
     navHome: "Home", navQr: "My QR", navTrip: "Trip", navWallet: "Wallet", navSafety: "Safety",
@@ -83,6 +88,10 @@ const dict = {
     howToAddPoints: "پوائنٹس مجاز ایجنٹ یا کاؤنٹر سے ڈلوائیں: اپنا کیو آر دکھائیں اور نقد ادائیگی کریں۔ جاز کیش اور ایزی پیسہ جلد آ رہے ہیں۔",
     fareTable: "15 کلومیٹر تک: 80 روپے (1 پوائنٹ)۔ 15 کلومیٹر سے زیادہ: 120 روپے (1.5 پوائنٹ)۔", rsPerPoint: "1 پوائنٹ = 80 روپے", worth: "مالیت", passenger: "مسافر",
     trafficTitle: "روٹ پر ٹریفک", free: "رواں", slow: "سست", jam: "جام", estimate: "اندازہ", live: "لائیو",
+    stops: "اسٹاپ دور", qrRefreshIn: "تازہ ہوگا", qrNote: "یہ کوڈ ہر 30 سیکنڈ میں بدلتا ہے، اس لیے اسکرین شاٹ کام نہیں کرے گا۔", qrRefresh: "ابھی تازہ کریں", qrFailed: "آپ کا کیو آر لوڈ نہیں ہو سکا",
+    stationsTitle: "اسٹیشن اور آمد کا وقت", chooseStation: "بس کا وقت دیکھنے کے لیے اسٹیشن پر ٹیپ کریں", arrivesIn: "میں", minShort: "منٹ", scheduledAt: "مقررہ وقت", noBusesComing: "ابھی کوئی بس یہاں نہیں آ رہی",
+    etaNote: "آمد کا وقت دستیاب ہو تو بسوں کی لائیو رفتار سے، ورنہ دن کے وقت کے اندازے سے نکالا جاتا ہے۔", tripArrival: "تقریباً پہنچیں گے", commissionToday: "آج کا کمیشن", commissionPending: "باقی ادائیگی", topupHere: "پوائنٹس ڈالیں (نقد وصول)",
+    mCommissions: "کمیشن", markPaid: "ادا شدہ", payoutDone: "ادا شدہ لکھ دیا", commissionNote: "ایجنٹ 2% اور کنڈکٹر 1% کماتے ہیں۔ ادائیگی ایپ سے باہر کریں، پھر ادا شدہ لکھیں۔", earner: "نام", topupsCount: "ٹاپ اپ", moneyLoaded: "لوڈ شدہ (روپے)", earned: "کمائی (روپے)", pending: "باقی (روپے)",
     noHistory: "ابھی کچھ نہیں", fare: "کرایہ", bonus: "بونس", topup: "ٹاپ اپ", rateDestination: "آپ کا اسٹاپ کتنا محفوظ ہے؟", saved: "محفوظ ہو گیا", yourQr: "یہ کنڈکٹر کو دکھائیں", yourCode: "آپ کا کوڈ (بیک اپ)",
     navHome: "ہوم", navQr: "میرا کیو آر", navTrip: "سفر", navWallet: "والیٹ", navSafety: "حفاظت",
     goodMorning: "صبح بخیر", goodAfternoon: "سہ پہر بخیر", goodEvening: "شام بخیر",

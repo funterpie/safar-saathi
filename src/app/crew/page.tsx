@@ -3,17 +3,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import {
-  addCashRider, adjustLadiesCount, boardTrip, listBuses, markBusFull, onTableChange, passengerLookup, quoteFare, removeRider, reportProblem, signOut,
+  addCashRider, adjustLadiesCount, agentTopUp, boardTrip, listBuses, markBusFull, myCommission, onTableChange, quoteFare, removeRider, reportProblem, resolveQr, signOut,
   updateBusStop, updateLocation,
 } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
 import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
-import type { Bus, FareQuote, PassengerLookup, Stop } from "@/lib/supabase/types";
+import type { Bus, CommissionSummary, FareQuote, PassengerLookup, Stop } from "@/lib/supabase/types";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 
 const QrScanner = dynamic(() => import("@/components/ui/QrScanner"), { ssr: false });
-const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const TAGS = ["breakdown", "accident", "traffic", "road_cut", "harassment", "medical", "overcrowding", "other"];
 
 export default function CrewPage() {
@@ -30,6 +29,8 @@ export default function CrewPage() {
   const [dest, setDest] = useState("");
   const [pickup, setPickup] = useState("");
   const [who, setWho] = useState<PassengerLookup | null>(null);
+  const [topPkr, setTopPkr] = useState(200);
+  const [comm, setComm] = useState<CommissionSummary | null>(null);
   const [quoteRes, setQuoteRes] = useState<{ key: string; q: FareQuote | null; err?: string } | null>(null);
   const [stopSel, setStopSel] = useState("");
   const [problem, setProblem] = useState("");
@@ -95,11 +96,21 @@ export default function CrewPage() {
     if (text === lastScan.current) return;
     lastScan.current = text;
     setTimeout(() => { lastScan.current = ""; }, 3000);
-    const id = text.match(UUID)?.[0];
-    if (!id) return say(false, "Not a Safar Saathi QR");
-    setPending(id); setScanning(false); setMsg(null); setWho(null);
-    passengerLookup(id).then(setWho).catch((e) => say(false, (e as Error).message));
+    // the QR is a rotating token: resolving it also opens a 2-minute window to board or top up this passenger
+    setScanning(false); setMsg(null); setWho(null); setPending(null);
+    resolveQr(text).then((p) => { setWho(p); setPending(p.id); }).catch((e) => say(false, (e as Error).message));
   }
+
+  async function doTopUp() {
+    if (!pending) return;
+    try {
+      const r = await agentTopUp(pending, topPkr);
+      say(true, `${r.passenger}: +${r.points_added} ${t("pts")} (${t("rs")} ${r.pkr}) · ${t("balance")} ${r.balance} · ${t("commissionToday")} +${t("rs")} ${r.commission_pkr}`);
+      setWho((w) => (w ? { ...w, points: r.balance } : w)); refresh(); loadComm();
+    } catch (e) { say(false, (e as Error).message); }
+  }
+  const loadComm = useCallback(() => { myCommission().then(setComm).catch(() => {}); }, []);
+  useEffect(() => { const first = setTimeout(loadComm, 0); return () => clearTimeout(first); }, [loadComm]);
 
   async function doBoard() {
     if (!pending || !busId || !dest) return;
@@ -127,6 +138,8 @@ export default function CrewPage() {
       </header>
 
       {msg && <div role="status" className={`rounded-xl p-3 font-medium ${msg.ok ? "bg-green-100 text-green-900" : "bg-red-100 text-red-900"}`}>{msg.text}</div>}
+
+      {comm && <p className="rounded-xl bg-blue-50 p-2 text-sm">{t("commissionToday")}: {t("rs")} {comm.today_pkr} · {t("commissionPending")}: {t("rs")} {comm.pending_pkr} · {t("floatLabel")}: {Number(profile.points).toFixed(2)} {t("pts")}</p>}
 
       <select className="rounded-xl border p-3 text-lg" value={busId} onChange={(e) => setBusId(e.target.value)} aria-label={t("selectBus")}>
         {buses.map((b) => <option key={b.id} value={b.id}>{b.number}</option>)}
@@ -179,6 +192,13 @@ export default function CrewPage() {
                 <p className="rounded-lg bg-white p-2 text-lg font-bold">{t("rs")} {quote.pkr} · {quote.points} {t("pts")} · {quote.km} {t("km")}</p>
               ) : quoteRes?.key === qkey && quoteRes.err ? <p className="text-sm text-red-700">{quoteRes.err}</p> : null}
               <button className={`${btn} bg-green-600 text-white`} disabled={!quote} onClick={doBoard}>{t("board")}</button>
+              <div className="mt-2 flex flex-col gap-2 rounded-lg bg-white p-2">
+                <p className="text-sm font-medium">{t("topupHere")}</p>
+                <div className="grid grid-cols-4 gap-2">
+                  {[100, 200, 500, 1000].map((a) => <button key={a} onClick={() => setTopPkr(a)} className={`min-h-11 rounded-lg border font-semibold ${topPkr === a ? "bg-blue-600 text-white" : "bg-white"}`}>{a}</button>)}
+                </div>
+                <button className={`${btn} bg-blue-600 text-white`} onClick={doTopUp}>{t("addPoints")}: {t("rs")} {topPkr} = {topPkr / 80} {t("pts")}</button>
+              </div>
             </div>
           )}
         </section>

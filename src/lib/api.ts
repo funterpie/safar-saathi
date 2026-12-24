@@ -2,7 +2,7 @@
 // Every function throws an Error with a readable message on failure.
 import { supabase } from "./supabase/client";
 import type {
-  AgentTopUpResult, BoardResult, Bus, ComplaintCategory, DriverScore, FareConfig, FareQuote, PassengerLookup, Profile, PublicTrip,
+  AgentTopUpResult, BoardResult, CommissionRow, CommissionSummary, EtaRow, QrToken, Bus, ComplaintCategory, DriverScore, FareConfig, FareQuote, PassengerLookup, Profile, PublicTrip,
   RoadKind, StopSafety, Complaint, TrafficPoint,
 } from "./supabase/types";
 
@@ -41,6 +41,15 @@ export async function getFareConfig(): Promise<FareConfig> {
 export const quoteFare = (busId: string, pickupStopId: string, dropStopId: string) =>
   rpc<FareQuote>("quote_fare", { p_bus: busId, p_pickup: pickupStopId, p_drop: dropStopId });
 export const passengerLookup = (passengerId: string) => rpc<PassengerLookup>("passenger_lookup", { p_id: passengerId });
+/** Passenger: a fresh short-lived QR token (valid 60 s). The app calls this every 30 s; the QR text is "SS:" + token. */
+export const issueQrToken = () => rpc<QrToken>("issue_qr_token");
+/** Staff: turn a scanned/typed QR into the passenger (name, balance) AND open a 2-minute window to board or top up that passenger. */
+export const resolveQr = (text: string) => rpc<PassengerLookup>("resolve_qr", { p_token: text });
+/** When does each bus reach this stop (traffic-adjusted)? Idle buses carry their planned time instead. */
+export const getEta = (stopId: string) => rpc<EtaRow[]>("get_eta", { p_stop: stopId });
+export const myCommission = () => rpc<CommissionSummary>("my_commission");
+export const commissionReport = () => rpc<CommissionRow[]>("commission_report");
+export const settleCommission = (earnerId: string) => rpc<number>("settle_commission", { p_earner: earnerId });
 /** Agent/manager adds cash points to a passenger. pkr: multiples of 20, max 5000. Agent float is deducted. */
 export const agentTopUp = (passengerId: string, pkr: number) => rpc<AgentTopUpResult>("agent_top_up", { p_passenger: passengerId, p_pkr: pkr });
 /** Manager only: credit anyone (e.g. give an agent their float). */
