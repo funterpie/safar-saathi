@@ -27,7 +27,7 @@ export default function HistoryTab({ refreshKey }: { refreshKey: number }) {
             <p className="font-medium">{label(r.type)}</p>
             <p className="text-xs text-slate-500">{new Date(r.created_at).toLocaleString()}</p>
           </div>
-          <span className={`text-lg font-bold ${r.amount >= 0 ? "text-green-600" : "text-red-600"}`}>{r.amount > 0 ? "+" : ""}{r.amount}</span>
+          <div className="text-end"><span className={`text-lg font-bold ${r.amount >= 0 ? "text-green-600" : "text-red-600"}`}>{r.amount > 0 ? "+" : ""}{Number(r.amount).toFixed(2)}</span>{r.pkr != null && <p className="text-xs text-slate-500">{t("rs")} {Math.abs(Number(r.pkr))}{r.method === "cash_agent" ? " · cash agent" : r.method && r.method !== "fare" && r.method !== "bonus" ? ` · ${r.method}` : ""}</p>}</div>
         </li>
       ))}
     </ul>

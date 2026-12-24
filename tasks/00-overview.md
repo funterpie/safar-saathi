@@ -33,8 +33,9 @@ Points change ONLY through these Postgres functions (call via `supabase.rpc`). N
 
 | RPC | Args | Returns | Who calls |
 |---|---|---|---|
-| `top_up_points` | `amount int` | new balance | passenger (demo top-up) |
-| `board_trip` | `passenger_id uuid, bus_id uuid, destination_stop_id uuid` | `{trip_id, fare, share_token}` ; no-op if already boarded on same bus | conductor (after QR scan) |
+| ~~`top_up_points`~~ | REMOVED: passengers can no longer add points themselves | | |
+| `agent_top_up` | `passenger_id uuid, pkr numeric` (Rs 20 steps, max 5000) | `{passenger, points_added, pkr, balance}` | agent (cash, from their float) or manager |
+| `board_trip` | `passenger_id, bus_id, pickup_stop_id, drop_stop_id` | `{trip_id, fare, fare_pkr, km, share_token, passenger, repeat, bonus, balance}` ; repeat scan charges nothing | conductor (after QR scan) |
 | `add_cash_rider` | `bus_id uuid` | new rider_count | conductor |
 | `remove_rider` | `bus_id uuid` | new rider_count | conductor |
 | `end_trip` | `trip_id uuid` | void | passenger ("I got off") |
@@ -103,3 +104,14 @@ Tables: `complaints`, `stop_safety_ratings`; `buses` gets `ladies_capacity`, `la
 - **Hunain's laptop is down**: Hunain helps with testing, pitch, demo video and QA, and can code in the browser with GitHub Codespaces if he wants.
 - **Taha** takes `src/app/passenger/*` and `src/app/trip/[token]/*` after finishing backend/infra. `src/app/crew/*` is already done by Taha (Abdullah restyles it).
 - Whoever starts a screen says so in the group chat first, so nobody builds the same screen twice.
+
+---
+## v2 money + data model (Dec 25, built by Taha; migrations 0004-0006 are live)
+**1 point = Rs 80.** Points are decimals. Trip up to 15 km = Rs 80 (1.0 pt), over 15 km = Rs 120 (1.5 pts). Distance = km between pickup and drop-off stops (`stops.km`). All numbers live in table `fare_config`, so they can be changed without code.
+- **Passengers cannot add points.** Cash agent: `agentTop-up` (their float is deducted, steps of Rs 20, max Rs 5000). Manager: `issuePoints`. JazzCash/Easypaisa later: `createPaymentIntent` + a server webhook calling `credit_payment` with the service role (shown as "coming soon").
+- Every ledger line keeps its money value (`point_entries.pkr`, `method`, `counterparty`).
+- Empty-bus bonus is now **0.25 pt (Rs 20)** when the bus is under 40% full.
+- Conductor flow: scan QR, `passengerLookup` shows name + balance, pick pickup and drop-off, `quoteFare` previews the fare, `boardTrip`. The passenger's wallet updates live via realtime on `profiles` and `point_entries`.
+- New demo account `agent@demo.test` (float 100 pts = Rs 8000), screen at `/agent`. Passenger demo starts at 0 pts, passenger2 at 5.
+- **Real routes:** GL (BRT Green Line, 16 stops, 22.8 km) and R10 (Numaish to Clifton, 7 stops, 9.8 km). Stop names/order from the Think Transportation map, coordinates from OSM, durations from OSRM. Map line geometry is in `public/routes/GL.json` and `R10.json` (draw it with Leaflet `Polyline`). Stops left out until verified: Nazimabad No. 6/7, UP Mor, Shafiq Mor. Rebuild with `scripts/build_pbs_data.py` then `scripts/routes_json_to_sql.py`.
+- **Traffic:** every bus location ping stores a speed sample (`bus_positions`). `getTraffic(routeId)` returns per-stop `free / slow / jam` from live samples of the last 20 minutes, or a labelled time-of-day estimate when no buses reported. Manager map: colour the route line by this.

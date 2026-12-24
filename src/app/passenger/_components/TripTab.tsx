@@ -121,7 +121,7 @@ export default function TripTab({ onChanged }: { onChanged: () => void }) {
         <section className="flex flex-col gap-3 rounded-2xl border p-4">
           <div className="flex items-center justify-between">
             <div><p className="text-sm text-slate-500">{t("bus")}</p><p className="text-3xl font-bold">{bus?.number ?? "…"}</p></div>
-            <div className="text-end"><p className="text-sm text-slate-500">{t("fare")}</p><p className="text-3xl font-bold">{trip.fare}</p></div>
+            <div className="text-end"><p className="text-sm text-slate-500">{t("fare")}</p><p className="text-3xl font-bold">{t("rs")} {trip.fare_pkr ?? ""}</p><p className="text-xs text-slate-500">{trip.fare} {t("pts")}{trip.distance_km != null ? ` · ${trip.distance_km} ${t("km")}` : ""}</p></div>
           </div>
           {dest && <p className="text-slate-600">→ {dest.name}</p>}
 

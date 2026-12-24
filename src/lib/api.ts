@@ -2,7 +2,8 @@
 // Every function throws an Error with a readable message on failure.
 import { supabase } from "./supabase/client";
 import type {
-  BoardResult, Bus, ComplaintCategory, DriverScore, Profile, PublicTrip, RoadKind, StopSafety, Complaint,
+  AgentTopUpResult, BoardResult, Bus, ComplaintCategory, DriverScore, FareConfig, FareQuote, PassengerLookup, Profile, PublicTrip,
+  RoadKind, StopSafety, Complaint, TrafficPoint,
 } from "./supabase/types";
 
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
@@ -31,8 +32,25 @@ export async function getMyProfile(): Promise<Profile | null> {
 export const setLanguage = (lang: "en" | "ur") => rpc<void>("set_language", { p_lang: lang });
 export const setGender = (gender: "female" | "male" | "other") => rpc<void>("set_gender", { p_gender: gender });
 
+// ---- money: points are NOT self-service. Agents (cash) and managers add them; JazzCash/Easypaisa will credit via a server webhook. ----
+export async function getFareConfig(): Promise<FareConfig> {
+  const { data, error } = await supabase.from("fare_config").select("*").single();
+  if (error) throw new Error(error.message);
+  return data as FareConfig;
+}
+export const quoteFare = (busId: string, pickupStopId: string, dropStopId: string) =>
+  rpc<FareQuote>("quote_fare", { p_bus: busId, p_pickup: pickupStopId, p_drop: dropStopId });
+export const passengerLookup = (passengerId: string) => rpc<PassengerLookup>("passenger_lookup", { p_id: passengerId });
+/** Agent/manager adds cash points to a passenger. pkr: multiples of 20, max 5000. Agent float is deducted. */
+export const agentTopUp = (passengerId: string, pkr: number) => rpc<AgentTopUpResult>("agent_top_up", { p_passenger: passengerId, p_pkr: pkr });
+/** Manager only: credit anyone (e.g. give an agent their float). */
+export const issuePoints = (userId: string, pkr: number) => rpc<number>("issue_points", { p_user: userId, p_pkr: pkr });
+/** Future JazzCash/Easypaisa: creates a pending intent. The payment webhook (service role) credits it. UI is "coming soon". */
+export const createPaymentIntent = (pkr: number, provider: "jazzcash" | "easypaisa") => rpc<string>("create_payment_intent", { p_pkr: pkr, p_provider: provider });
+/** Per-stop traffic for a route: live speeds from our buses (samples > 0) or a time-of-day estimate. */
+export const getTraffic = (routeId: string) => rpc<TrafficPoint[]>("get_traffic", { p_route: routeId });
+
 // ---- passenger ----
-export const topUpPoints = (amount: number) => rpc<number>("top_up_points", { p_amount: amount });
 export const endTrip = (tripId: string) => rpc<void>("end_trip", { p_trip: tripId });
 export const triggerSos = (tripId: string) => rpc<void>("trigger_sos", { p_trip: tripId });
 export const updateTripLocation = (token: string, lat: number, lng: number) =>
@@ -47,8 +65,8 @@ export const getStopSafety = () => rpc<StopSafety[]>("get_stop_safety");
 export const getTripPublic = (token: string) => rpc<PublicTrip | null>("get_trip_public", { p_token: token });
 
 // ---- crew (conductor / driver) ----
-export const boardTrip = (passengerId: string, busId: string, destinationStopId: string) =>
-  rpc<BoardResult>("board_trip", { p_passenger: passengerId, p_bus: busId, p_destination: destinationStopId });
+export const boardTrip = (passengerId: string, busId: string, pickupStopId: string, dropStopId: string) =>
+  rpc<BoardResult>("board_trip", { p_passenger: passengerId, p_bus: busId, p_pickup: pickupStopId, p_drop: dropStopId });
 export const addCashRider = (busId: string) => rpc<number>("add_cash_rider", { p_bus: busId });
 export const removeRider = (busId: string) => rpc<number>("remove_rider", { p_bus: busId });
 export const adjustLadiesCount = (busId: string, delta: number) => rpc<number>("adjust_ladies_count", { p_bus: busId, p_delta: delta });

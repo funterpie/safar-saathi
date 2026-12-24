@@ -1,7 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { signOut } from "@/lib/api";
+import { onTableChange, signOut } from "@/lib/api";
 import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
 import LanguageToggle from "@/components/ui/LanguageToggle";
@@ -15,9 +15,17 @@ type Tab = "wallet" | "qr" | "trip" | "history";
 export default function PassengerPage() {
   const router = useRouter();
   const { t } = useT();
-  const { profile, ready, refresh } = useRequireRole(["passenger", "agent"]);
+  const { profile, ready, refresh } = useRequireRole(["passenger"]);
   const [tab, setTab] = useState<Tab>("wallet");
   const [key, setKey] = useState(0); // bump to refetch history
+
+  // live: balance and history update the moment the conductor scans or an agent adds points
+  useEffect(() => {
+    if (!ready) return;
+    const offs = [onTableChange("profiles", () => refresh()), onTableChange("point_entries", () => setKey((k) => k + 1))];
+    return () => offs.forEach((f) => f());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
 
   if (!ready || !profile) return <main className="mx-auto max-w-md p-4"><div className="h-40 animate-pulse rounded-2xl bg-slate-200" /></main>;
 
@@ -37,7 +45,7 @@ export default function PassengerPage() {
         </div>
       </header>
 
-      {tab === "wallet" && <WalletTab profile={profile} onChanged={changed} />}
+      {tab === "wallet" && <WalletTab profile={profile} />}
       {tab === "qr" && <QrTab profile={profile} />}
       {tab === "trip" && <TripTab onChanged={changed} />}
       {tab === "history" && <HistoryTab refreshKey={key} />}

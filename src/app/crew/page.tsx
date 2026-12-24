@@ -3,13 +3,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import {
-  addCashRider, adjustLadiesCount, boardTrip, listBuses, markBusFull, onTableChange, removeRider, reportProblem, signOut,
+  addCashRider, adjustLadiesCount, boardTrip, listBuses, markBusFull, onTableChange, passengerLookup, quoteFare, removeRider, reportProblem, signOut,
   updateBusStop, updateLocation,
 } from "@/lib/api";
 import { supabase } from "@/lib/supabase/client";
 import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
-import type { Bus, Stop } from "@/lib/supabase/types";
+import type { Bus, FareQuote, PassengerLookup, Stop } from "@/lib/supabase/types";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 
 const QrScanner = dynamic(() => import("@/components/ui/QrScanner"), { ssr: false });
@@ -28,6 +28,9 @@ export default function CrewPage() {
   const [pending, setPending] = useState<string | null>(null); // passenger id waiting for destination
   const [typed, setTyped] = useState("");
   const [dest, setDest] = useState("");
+  const [pickup, setPickup] = useState("");
+  const [who, setWho] = useState<PassengerLookup | null>(null);
+  const [quoteRes, setQuoteRes] = useState<{ key: string; q: FareQuote | null; err?: string } | null>(null);
   const [stopSel, setStopSel] = useState("");
   const [problem, setProblem] = useState("");
   const [tag, setTag] = useState("other");
@@ -59,9 +62,22 @@ export default function CrewPage() {
       const s = (data ?? []) as Stop[];
       setStops(s);
       setDest(s[s.length - 1]?.id ?? "");
+      setPickup(s.find((x) => x.seq === bus.current_stop_seq)?.id ?? s[0]?.id ?? "");
       setStopSel(s.find((x) => x.seq === bus.current_stop_seq)?.id ?? s[0]?.id ?? "");
     });
   }, [bus?.route_id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // live fare preview: distance between pickup and drop-off decides the fare
+  const qkey = `${busId}|${pickup}|${dest}`;
+  useEffect(() => {
+    if (!pending || !busId || !pickup || !dest || pickup === dest) return;
+    let alive = true;
+    quoteFare(busId, pickup, dest)
+      .then((q) => { if (alive) setQuoteRes({ key: qkey, q }); })
+      .catch((e) => { if (alive) setQuoteRes({ key: qkey, q: null, err: (e as Error).message }); });
+    return () => { alive = false; };
+  }, [pending, busId, pickup, dest, qkey]);
+  const quote = quoteRes?.key === qkey ? quoteRes.q : null;
 
   // share bus location every 15 s while the toggle is on and this page is open
   useEffect(() => {
@@ -81,15 +97,16 @@ export default function CrewPage() {
     setTimeout(() => { lastScan.current = ""; }, 3000);
     const id = text.match(UUID)?.[0];
     if (!id) return say(false, "Not a Safar Saathi QR");
-    setPending(id); setScanning(false); setMsg(null);
+    setPending(id); setScanning(false); setMsg(null); setWho(null);
+    passengerLookup(id).then(setWho).catch((e) => say(false, (e as Error).message));
   }
 
   async function doBoard() {
     if (!pending || !busId || !dest) return;
     try {
-      const r = await boardTrip(pending, busId, dest);
-      say(true, r.repeat ? `${r.passenger}: ${t("alreadyBoarded")}` : `${t("boarded")}: ${r.passenger} · ${t("fareCharged")} ${r.fare}${r.bonus ? ` · +${r.bonus} ${t("bonusPoint")}` : ""}`);
-      setPending(null); setTyped("");
+      const r = await boardTrip(pending, busId, pickup, dest);
+      say(true, r.repeat ? `${r.passenger}: ${t("alreadyBoarded")}` : `${t("boarded")}: ${r.passenger} · ${t("rs")} ${r.fare_pkr} (${r.fare} ${t("pts")}, ${r.km} ${t("km")})${r.bonus ? ` · +${r.bonus} ${t("bonusPoint")}` : ""} · ${t("balance")} ${r.balance}`);
+      setPending(null); setTyped(""); setWho(null);
       refresh();
     } catch (e) { say(false, (e as Error).message); }
   }
@@ -149,11 +166,19 @@ export default function CrewPage() {
           </div>
           {pending && (
             <div className="mt-3 flex flex-col gap-2 rounded-xl bg-blue-50 p-3">
+              {who && <p className="rounded-lg bg-white p-2 font-semibold">{who.name} · {t("balance")} {who.points} {t("pts")} ({t("rs")} {Math.round(who.points * 80)})</p>}
+              <label className="text-sm font-medium">{t("pickup")}</label>
+              <select className="rounded-xl border p-3" value={pickup} onChange={(e) => setPickup(e.target.value)}>
+                {stops.map((s) => <option key={s.id} value={s.id}>{s.seq}. {s.name}</option>)}
+              </select>
               <label className="text-sm font-medium">{t("destination")}</label>
               <select className="rounded-xl border p-3" value={dest} onChange={(e) => setDest(e.target.value)}>
-                {stops.filter((s) => s.seq !== bus.current_stop_seq).map((s) => <option key={s.id} value={s.id}>{s.seq}. {s.name}</option>)}
+                {stops.filter((s) => s.id !== pickup).map((s) => <option key={s.id} value={s.id}>{s.seq}. {s.name}</option>)}
               </select>
-              <button className={`${btn} bg-green-600 text-white`} onClick={doBoard}>{t("board")}</button>
+              {quote ? (
+                <p className="rounded-lg bg-white p-2 text-lg font-bold">{t("rs")} {quote.pkr} · {quote.points} {t("pts")} · {quote.km} {t("km")}</p>
+              ) : quoteRes?.key === qkey && quoteRes.err ? <p className="text-sm text-red-700">{quoteRes.err}</p> : null}
+              <button className={`${btn} bg-green-600 text-white`} disabled={!quote} onClick={doBoard}>{t("board")}</button>
             </div>
           )}
         </section>
