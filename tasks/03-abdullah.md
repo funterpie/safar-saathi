@@ -49,3 +49,7 @@ Conductor scans passenger -> points drop once (second scan deducts nothing) -> r
 - [ ] Manager: **Driver scorecard** table (`getDriverScorecard`), highlight drivers with open harassment complaints
 - [ ] Manager: **Stop safety map layer** from `getStopSafety()` (red under 3.0)
 - [ ] Replace the placeholder `src/app/crew/page.tsx` and `src/app/manager/page.tsx` (keep the paths). Use `useProfile()`, `useT()`, and `src/lib/api.ts`
+
+---
+## CHANGE (Dec 25): Taha built the crew screen
+`src/app/crew/page.tsx` is DONE (bus select, riders, cash rider, ladies seats, QR scan + destination + board, reached/departed, bus full, problem text, location sharing). **You now only own the manager dashboard** (`src/app/manager/*`). Pull `develop` and use the crew screen as a style reference. Still open for crew: voice problem button (Taha, after Gemini key) and a road-cut button (anyone, small).

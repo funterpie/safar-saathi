@@ -1,5 +1,7 @@
 # Abdullah: start here
 
+> **Update:** the crew screen is already built by Taha (`src/app/crew/page.tsx`). Skip build-order steps 1 to 4 below and focus on the **manager dashboard** (steps 5 to 8). In your AI prompt, say "the crew screen is already done, I only own src/app/manager/*".
+
 ## 1. Setup (5 min)
 1. Accept the GitHub invite (email or github.com/notifications) to `funterpie/safar-saathi`.
 2. ```bash
