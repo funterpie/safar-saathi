@@ -14,7 +14,7 @@ export interface Bus {
 export interface BusStopTime { bus_id: string; stop_id: string; planned_time: string; reached_at: string | null; departed_at: string | null }
 export interface Trip {
   id: string; passenger_id: string; bus_id: string; destination_stop_id: string | null; boarded_at: string;
-  ended_at: string | null; fare: number; fare_pkr: number | null; distance_km: number | null; pickup_stop_id: string | null; share_token: string; sos_at: string | null;
+  ended_at: string | null; fare: number; fare_pkr: number | null; distance_km: number | null; pickup_stop_id: string | null; share_token: string; sos_at: string | null; last_lat: number | null; last_lng: number | null; last_loc_at: string | null;
 }
 export interface PointEntry { id: string; user_id: string; amount: number; pkr: number | null; method: string | null; type: "topup" | "fare" | "bonus" | "transfer" | "refund"; trip_id: string | null; created_at: string }
 export interface DispatchAlert { id: string; bus_id: string; reason: string; created_at: string; handled: boolean }
