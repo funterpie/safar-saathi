@@ -115,7 +115,7 @@ function legSeconds(net: Network, a: PStop, b: PStop, trafficFactor?: (s: PStop)
   return base * f + net.opts.dwellSeconds;
 }
 
-function search(net: Network, origins: { stop: PStop; meters: number }[], destIds: Set<string>, transferPenaltyMin: number, destWalk: Map<string, number> | null): Sol | null {
+function search(net: Network, origins: { stop: PStop; meters: number }[], destIds: Set<string>, transferPenaltyMin: number, destWalk: Map<string, number> | null, bannedChangePlaces?: Set<string>): Sol | null {
   const o = net.opts; const pen = transferPenaltyMin * 60;
   const key = (id: string, riding: boolean, k: number) => `${id}|${riding ? 1 : 0}|${k}`;
   const dist = new Map<string, number>(); const prev = new Map<string, { state: string; edge: Edge }>(); const heap = new MinHeap<string>();
@@ -132,7 +132,7 @@ function search(net: Network, origins: { stop: PStop; meters: number }[], destId
     const [id, ridingS, kS] = st.split("|"); const riding = ridingS === "1", k = Number(kS); const s = net.stops.get(id)!;
     if (riding && destIds.has(id)) { const total = c + (destWalk ? (destWalk.get(id) ?? 0) / o.walkMetersPerMin * 60 : 0); if (!best || total < best.cost) best = { cost: total, state: st }; continue; }
     if (!riding) {
-      relax(st, key(id, true, 1), c + waitFor(s, k === 0) + (k === 1 ? pen : 0), { type: "board", seconds: waitFor(s, k === 0), from: id, to: id });
+      if (!(k === 1 && bannedChangePlaces?.has(net.placeOf.get(id)!))) relax(st, key(id, true, 1), c + waitFor(s, k === 0) + (k === 1 ? pen : 0), { type: "board", seconds: waitFor(s, k === 0), from: id, to: id });
       for (const t of net.stops.values()) {   // walk to another stop of the same place (a transfer)
         if (t.id === id || t.routeId === s.routeId || net.placeOf.get(t.id) !== net.placeOf.get(id)) continue;
         const m = Math.max(40, hav(s.lat, s.lng, t.lat, t.lng)); if (m > o.maxWalkM) continue;
@@ -184,7 +184,7 @@ function toItinerary(net: Network, sol: Sol, origins: { stop: PStop; meters: num
 
 export type Endpoint = { placeKey: string } | { stopIds: string[] } | { lat: number; lng: number };
 
-/** Plan a trip. Returns up to 3 distinct options, each labelled (fastest / fewest transfers / cheapest). */
+/** Plan a trip. Returns up to 4 distinct options (different corridors / first buses), labelled fastest / fewest transfers / cheapest. */
 export function planJourney(net: Network, from: Endpoint, to: Endpoint): Itinerary[] {
   const resolveOrigins = (e: Endpoint): { stop: PStop; meters: number }[] => {
     if ("lat" in e) return nearestStops(net, e.lat, e.lng);
@@ -196,15 +196,31 @@ export function planJourney(net: Network, from: Endpoint, to: Endpoint): Itinera
   else destIds = new Set(("placeKey" in to ? net.places.get(to.placeKey)?.stopIds ?? [] : to.stopIds));
   if (!destIds.size) return [];
   const results = new Map<string, Itinerary>();
-  for (const penalty of [0, 5, 12, 30]) {
-    const sol = search(net, origins, destIds, penalty, destWalk); if (!sol) continue;
-    const it = toItinerary(net, sol, origins, destWalk); if (!it.signature) continue;
-    const prevBest = results.get(it.signature); if (!prevBest || it.totalMinutes < prevBest.totalMinutes) results.set(it.signature, it);
+  // two answers that board and leave at the same stops are the same journey (e.g. R3 and EV1 on one corridor): keep the faster
+  const corridor = (it: Itinerary) => it.legs.filter((l): l is Extract<Leg, { kind: "ride" }> => l.kind === "ride").map((l) => `${normName(l.fromStop.name)}>${normName(l.toStop.name)}`).join("|");
+  const add = (it: Itinerary) => { if (!it.signature) return; const k = corridor(it); const prevBest = results.get(k); if (!prevBest || it.totalMinutes < prevBest.totalMinutes) results.set(k, it); };
+  for (const penalty of [0, 5, 12, 30, 60]) { const sol = search(net, origins, destIds, penalty, destWalk); if (sol) add(toItinerary(net, sol, origins, destWalk)); }   // 60: finds a direct bus even if it is much slower
+  // alternatives: the same trip again without each bus route the first answers relied on (so a different corridor / interchange shows up)
+  const bannedPlaces = new Set<string>();
+  for (let round = 0; round < 6; round++) {
+    const sol = search(net, origins, destIds, 5, destWalk, bannedPlaces); if (!sol) break;
+    const it = toItinerary(net, sol, origins, destWalk); add(it);
+    const rides = it.legs.filter((l): l is Extract<Leg, { kind: "ride" }> => l.kind === "ride");
+    if (rides.length < 2) break;                                   // a direct bus: nothing to vary
+    bannedPlaces.add(net.placeOf.get(rides[1].fromStop.id)!);       // next round must change buses somewhere else, which surfaces a different corridor
   }
   const list = [...results.values()]; if (!list.length) return [];
   const fastest = list.reduce((a, b) => (b.totalMinutes < a.totalMinutes ? b : a));
   const fewest = list.reduce((a, b) => (b.transfers < a.transfers || (b.transfers === a.transfers && b.totalMinutes < a.totalMinutes) ? b : a));
   const cheapest = list.reduce((a, b) => (b.farePkr < a.farePkr || (b.farePkr === a.farePkr && b.totalMinutes < a.totalMinutes) ? b : a));
   fastest.labels.push("fastest"); if (!fewest.labels.includes("fewest transfers")) fewest.labels.push("fewest transfers"); if (!cheapest.labels.includes("cheapest")) cheapest.labels.push("cheapest");
-  return list.sort((a, b) => a.totalMinutes - b.totalMinutes).slice(0, 3);
+  // pick for variety: the labelled winners first, then the best option for every other first bus (different corridors), at most 4
+  const sorted = list.slice().sort((a, b) => a.totalMinutes - b.totalMinutes);
+  const firstRoute = (it: Itinerary) => (it.legs.find((l) => l.kind === "ride") as Extract<Leg, { kind: "ride" }> | undefined)?.routeCode ?? "";
+  const picked: Itinerary[] = []; const take = (it: Itinerary) => { if (!picked.includes(it)) picked.push(it); };
+  take(fastest); take(fewest); take(cheapest);
+  const seenFirst = new Set(picked.map(firstRoute));
+  for (const it of sorted) { if (picked.length >= 4) break; if (!seenFirst.has(firstRoute(it))) { seenFirst.add(firstRoute(it)); take(it); } }
+  for (const it of sorted) { if (picked.length >= 3) break; take(it); }
+  return picked.sort((a, b) => a.totalMinutes - b.totalMinutes).slice(0, 4);
 }

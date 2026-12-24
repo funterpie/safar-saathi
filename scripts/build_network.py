@@ -38,23 +38,38 @@ for i, n in enumerate(names):
 out = []
 for ri, r in enumerate(net):
     if r["code"] in SKIP: continue
-    dropped, stops = [], []
-    for n in r["stops"]:
-        g = coords.get(n)
-        if not g: dropped.append(f"{n}: not found"); continue
-        if stops and hav((stops[-1]["lat"], stops[-1]["lng"]), (g[0], g[1])) < 0.1: dropped.append(f"{n}: same spot as {stops[-1]['name']}"); continue
-        stops.append({"name": n, "lat": g[0], "lng": g[1], "geocoded_as": g[2]})
-    # remove spikes: a stop that makes the line detour far off the corridor is a mis-geocode
-    while len(stops) > 3:
+    dropped = []
+    items = [{"name": n, "g": coords.get(n), "est": False} for n in r["stops"]]   # original order, coordinate or None
+    for it in items:
+        if it["g"] is None: it["why"] = "not found by the geocoder"
+    # spike removal on the stops we do have coordinates for: a stop that makes the line detour far off the corridor is a mis-geocode
+    while True:
+        good = [i for i, it in enumerate(items) if it["g"]]
+        if len(good) <= 3: break
         worst, wi = 0.0, -1
-        for i in range(1, len(stops) - 1):
-            a, b, c = (stops[i-1]["lat"], stops[i-1]["lng"]), (stops[i]["lat"], stops[i]["lng"]), (stops[i+1]["lat"], stops[i+1]["lng"])
-            spike = hav(a, b) + hav(b, c) - hav(a, c)
-            if spike > worst: worst, wi = spike, i
-        if worst > 3.0: dropped.append(f"{stops[wi]['name']}: off the corridor by {worst:.1f} km (likely mis-geocoded)"); stops.pop(wi)
+        for k in range(1, len(good) - 1):
+            a_, b_, c_ = items[good[k-1]]["g"], items[good[k]]["g"], items[good[k+1]]["g"]
+            spike = hav(a_[:2], b_[:2]) + hav(b_[:2], c_[:2]) - hav(a_[:2], c_[:2])
+            if spike > worst: worst, wi = spike, good[k]
+        if worst > 3.0: items[wi]["why"] = f"geocoded {worst:.0f} km off the corridor"; items[wi]["g"] = None
         else: break
-    if len(stops) >= 2 and hav((stops[0]["lat"], stops[0]["lng"]), (stops[1]["lat"], stops[1]["lng"])) > 12: dropped.append(f"{stops[0]['name']}: first stop {hav((stops[0]['lat'], stops[0]['lng']), (stops[1]['lat'], stops[1]['lng'])):.0f} km from the next"); stops.pop(0)
-    if len(stops) >= 2 and hav((stops[-1]["lat"], stops[-1]["lng"]), (stops[-2]["lat"], stops[-2]["lng"])) > 12: dropped.append(f"{stops[-1]['name']}: last stop too far from previous"); stops.pop()
+    good = [i for i, it in enumerate(items) if it["g"]]
+    # trim ends that are far away from the rest
+    while len(good) >= 2 and hav(items[good[0]]["g"][:2], items[good[1]]["g"][:2]) > 12: items[good[0]]["why"] = "first stop too far from the next"; items[good[0]]["g"] = None; good.pop(0)
+    while len(good) >= 2 and hav(items[good[-1]]["g"][:2], items[good[-2]]["g"][:2]) > 12: items[good[-1]]["why"] = "last stop too far from the previous"; items[good[-1]]["g"] = None; good.pop()
+    # fill gaps: a missing stop between two reliable stops (gap up to 10 km) is placed by interpolation and flagged as an estimate
+    stops = []
+    for i, it in enumerate(items):
+        if it["g"]:
+            if stops and not stops[-1].get("estimated") and hav((stops[-1]["lat"], stops[-1]["lng"]), it["g"][:2]) < 0.1: dropped.append(f"{it['name']}: same spot as {stops[-1]['name']}"); continue
+            stops.append({"name": it["name"], "lat": it["g"][0], "lng": it["g"][1], "geocoded_as": it["g"][2]}); continue
+        prev_i = max((j for j in good if j < i), default=None); next_i = min((j for j in good if j > i), default=None)
+        if prev_i is not None and next_i is not None and hav(items[prev_i]["g"][:2], items[next_i]["g"][:2]) <= 10:
+            f = (i - prev_i) / (next_i - prev_i); a_, b_ = items[prev_i]["g"], items[next_i]["g"]
+            stops.append({"name": it["name"], "lat": a_[0] + f * (b_[0] - a_[0]), "lng": a_[1] + f * (b_[1] - a_[1]), "estimated": True,
+                          "geocoded_as": f"ESTIMATE between {items[prev_i]['name']} and {items[next_i]['name']} ({it.get('why', 'no coordinates')})"})
+            dropped.append(f"{it['name']}: placed by interpolation between {items[prev_i]['name']} and {items[next_i]['name']} ({it.get('why', '')})")
+        else: dropped.append(f"{it['name']}: dropped ({it.get('why', 'no coordinates')}, no close reliable neighbours)")
     if len(stops) < 3: print(f"== {r['code']}: too few usable stops, skipped"); continue
     geometry, flags = None, []
     try:

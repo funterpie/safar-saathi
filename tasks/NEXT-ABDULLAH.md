@@ -63,3 +63,9 @@ To do:
 
 ## D. Things Taha's team lead asked you to check ("I saw problems in other stuff")
 Open every screen as each demo role on a phone-sized window and list every visual or usability problem in the group chat (screenshot + screen + what is wrong). Fix the frontend ones. Typical things to look for: text cut off, numbers that look wrong (points must show 2 decimals and Rs), buttons too small, Urdu mirrored wrongly, a screen with no loading/empty state, an error message that shows raw database text.
+
+## Planner data notes you need for the UI (from Taha)
+- The planner now returns up to **4 options** with different first buses / change points. Labels: `fastest`, `fewest transfers`, `cheapest` (one option can carry several labels). A direct bus with no change is shown even when it is slower, so people can choose. Show the label chips and make "0 changes" feel good.
+- Stops marked `estimated` in the database (`stops.estimated = true`) were placed by interpolation between their neighbours because the geocoder could not find them. The planner output marks nothing yet; if you want, show a small "approximate location" hint on the map for those stops.
+- Ride times come from road routing between stop positions, so they are *free-flow estimates* and some legs are inflated. Do not present them as a timetable: say "about".
+- Live: when a real bus (we only have buses on GL, R10) is heading to the boarding stop, the wait says "live". For every other route the wait is a typical-headway guess (12 min / 2).

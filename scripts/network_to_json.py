@@ -12,10 +12,10 @@ for r in data:
     km, stops = 0.0, []
     for i, s in enumerate(r["stops"]):
         if i: km += hav((r["stops"][i-1]["lat"], r["stops"][i-1]["lng"]), (s["lat"], s["lng"])) * 1.2
-        stops.append({"name": s["name"], "lat": round(s["lat"], 6), "lng": round(s["lng"], 6), "seq": i + 1, "km": round(km, 2), "leg_seconds": s.get("leg_s", 0)})
+        stops.append({"name": s["name"], "lat": round(s["lat"], 6), "lng": round(s["lng"], 6), "seq": i + 1, "km": round(km, 2), "leg_seconds": s.get("leg_s", 0), "estimated": bool(s.get("estimated"))})
     total = stops[-1]["km"]; mins = round(sum(s["leg_seconds"] for s in stops) / 60, 1)
     out.append({"code": r["code"], "name": r["name"], "color": r["color"], "total_km": total, "free_flow_min": mins, "source": r["source"], "stops": stops})
-    json.dump({"code": r["code"], "name": r["name"], "color": r["color"], "total_km": total, "geometry": r["geometry"], "stops": [{"name": s["name"], "lat": s["lat"], "lng": s["lng"], "km": s["km"]} for s in stops]},
+    json.dump({"code": r["code"], "name": r["name"], "color": r["color"], "total_km": total, "geometry": r["geometry"], "stops": [{"name": s["name"], "lat": s["lat"], "lng": s["lng"], "km": s["km"], "estimated": s["estimated"]} for s in stops]},
               open(os.path.join(ROOT, "public/routes", r["code"] + ".json"), "w"), ensure_ascii=False)
     print(f"{r['code']:10s} {len(stops):3d} stops {total:6.1f} km  (dropped {len(r['dropped'])})")
 json.dump(out, open(os.path.join(ROOT, "data/pbs/network_import.json"), "w"), ensure_ascii=False)
