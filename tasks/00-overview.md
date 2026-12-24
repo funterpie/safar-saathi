@@ -96,3 +96,10 @@ Tables: `complaints`, `stop_safety_ratings`; `buses` gets `ladies_capacity`, `la
 
 ## Gemini voice report (done by Taha)
 `analyzeVoiceReport(blob)` in `src/lib/api.ts` posts audio to `/api/problem-voice` and returns `{ text, tag, roadCut }`. Record with `MediaRecorder` (audio/webm), then call `reportProblem(busId, r.text, r.tag, "voice")`, and `reportRoadCut(...)` too if `r.roadCut` is set. Needs `GEMINI_API_KEY` on the server (returns 503 until Taha sets it). Crew/manager login required.
+
+---
+## OWNERSHIP CHANGE (Dec 25)
+- **Abdullah = frontend lead**: design foundation first, then `src/app/manager/*`. Brief: `tasks/FRONTEND-LEAD-ABDULLAH.md`.
+- **Hunain's laptop is down**: Hunain helps with testing, pitch, demo video and QA, and can code in the browser with GitHub Codespaces if he wants.
+- **Taha** takes `src/app/passenger/*` and `src/app/trip/[token]/*` after finishing backend/infra. `src/app/crew/*` is already done by Taha (Abdullah restyles it).
+- Whoever starts a screen says so in the group chat first, so nobody builds the same screen twice.
