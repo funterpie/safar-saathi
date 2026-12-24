@@ -60,6 +60,16 @@ const dict = {
     mAddBus: "Add Bus", mAddStop: "Add Stop", mBusNumber: "Bus number (e.g. KHI-9999)", mStopName: "Stop name",
     mDelays: "Delays today", mPlanned: "Planned", mActual: "Actual", mLate: "late", mNoTimes: "No stop times yet.",
     mRpcPending: "Needs add_bus/add_stop RPC from backend — coming soon", status: "Status",
+    // money model + agent + trip v2
+    recent: "Recent", transfer: "Transfer", stops: "stops", of: "of", dropoff: "Drop-off", corridor: "corridor",
+    farePaid: "Distance-Based Fare Paid", sosBannerHint: "Family & fleet control see your live GPS.",
+    rateNote: "Rate: 1 point = Rs", topUpVia: "Top Up via Mobile Wallet",
+    instantIntent: "Instant Intent", paymentLink: "Payment link generated", smsUssd: "SMS / USSD Load",
+    smsUssdHint: "Offline top-up without mobile data", agentKiosk: "Kiosk Agent",
+    todaysTopups: "Today's Top-Ups", commission: "Commission (2%)", commissionHint: "Paid daily at 21:00",
+    topUpSuccess: "Top-Up Successful", newBalance: "New balance", commissionEarned: "Agent commission earned:",
+    pointsToCredit: "Points to credit", confirmTopUp: "Confirm Cash Top-Up",
+    assignedPassengers: "Passengers", refresh: "Refresh", noPassengers: "No passengers found. Scan a QR to top up.",
   },
   ur: {
     appName: "سفر ساتھی", signIn: "لاگ ان", signOut: "لاگ آؤٹ", email: "ای میل", password: "پاس ورڈ", loading: "لوڈ ہو رہا ہے...",
@@ -108,6 +118,15 @@ const dict = {
     mAddBus: "بس شامل کریں", mAddStop: "اسٹاپ شامل کریں", mBusNumber: "بس نمبر (مثلاً KHI-9999)", mStopName: "اسٹاپ کا نام",
     mDelays: "آج کی تاخیر", mPlanned: "طے شدہ", mActual: "حقیقی", mLate: "دیر", mNoTimes: "ابھی کوئی وقت نہیں۔",
     mRpcPending: "add_bus/add_stop RPC درکار — جلد آرہا ہے", status: "حیثیت",
+    recent: "حالیہ", transfer: "منتقلی", stops: "اسٹاپ", of: "میں سے", dropoff: "اترنے کی جگہ", corridor: "راہگزار",
+    farePaid: "فاصلے کی بنیاد پر ادا شدہ کرایہ", sosBannerHint: "خاندان اور فلیٹ کنٹرول آپ کا لائیو GPS دیکھ رہے ہیں۔",
+    rateNote: "شرح: 1 پوائنٹ = روپے", topUpVia: "موبائل والیٹ سے ٹاپ اپ",
+    instantIntent: "فوری انٹینٹ", paymentLink: "پیمنٹ لنک بن گیا", smsUssd: "ایس ایم ایس / USSD لوڈ",
+    smsUssdHint: "بغیر موبائل ڈیٹا کے آف لائن ٹاپ اپ", agentKiosk: "کیوسک ایجنٹ",
+    todaysTopups: "آج کے ٹاپ اپس", commission: "کمیشن (2%)", commissionHint: "رات 9 بجے ادا ہوگا",
+    topUpSuccess: "ٹاپ اپ کامیاب", newBalance: "نیا بیلنس", commissionEarned: "ایجنٹ کمیشن:",
+    pointsToCredit: "کریڈٹ ہونے والے پوائنٹس", confirmTopUp: "کیش ٹاپ اپ کی تصدیق کریں",
+    assignedPassengers: "مسافر", refresh: "ریفریش", noPassengers: "کوئی مسافر نہیں ملا۔ ٹاپ اپ کے لیے کیو آر اسکین کریں۔",
   },
 } as const;
 
