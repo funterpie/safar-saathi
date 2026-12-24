@@ -33,3 +33,23 @@ Leaflet must be loaded with `dynamic(..., { ssr: false })` in Next.js.
 
 ## Done when
 Conductor scans passenger -> points drop once (second scan deducts nothing) -> rider bar grows -> hits 90% or Bus full -> manager sees alert with reason -> taps Send next bus -> alert clears.
+
+---
+## v1.1 additions
+- [ ] Sprint 3: manager map shows **road-cut pins** (icon by kind), list with age, **Resolve** button (`resolve_road_cut`), and flags routes touched by an active report
+- [ ] Sprint 3: driver "Report road cut" button on the crew screen (same RPC)
+- [ ] Sprint 3: manager dashboard shows **SOS** trips in red at the top with rider location; sound/vibrate on arrival
+- [ ] Sprint 4: dashboard shows today's bonus points given and a simple crowd-balance indicator (buses under 40% vs over 90%)
+- [ ] Sprint 4: every string through `useT()` and Urdu works with RTL on your screens
+
+---
+## v1.2 additions (complaints + women safety) — backend already live, just build UI
+- [ ] Crew screen: **Ladies seats +/-** buttons (`adjustLadiesCount`)
+- [ ] Manager: **Complaints** tab, priority (harassment) pinned on top with location link, status buttons (`updateComplaint`), realtime via `onTableChange("complaints", ...)`
+- [ ] Manager: **Driver scorecard** table (`getDriverScorecard`), highlight drivers with open harassment complaints
+- [ ] Manager: **Stop safety map layer** from `getStopSafety()` (red under 3.0)
+- [ ] Replace the placeholder `src/app/crew/page.tsx` and `src/app/manager/page.tsx` (keep the paths). Use `useProfile()`, `useT()`, and `src/lib/api.ts`
+
+---
+## CHANGE (Dec 25): Taha built the crew screen
+`src/app/crew/page.tsx` is DONE (bus select, riders, cash rider, ladies seats, QR scan + destination + board, reached/departed, bus full, problem text, location sharing). **You now only own the manager dashboard** (`src/app/manager/*`). Pull `develop` and use the crew screen as a style reference. Still open for crew: voice problem button (Taha, after Gemini key) and a road-cut button (anyone, small).

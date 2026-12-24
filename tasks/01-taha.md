@@ -37,3 +37,21 @@
 ## Also
 - Review teammates' PRs, keep `main` green.
 - Ask organisers in writing that bus project is OK (approved already, note who said yes).
+
+---
+## v1.1 additions
+- [ ] Sprint 1: run `supabase/migrations/0001_init.sql` + `supabase/seed.sql` (already written, review then apply). Create demo users in Auth, then set roles with the SQL snippet at the bottom of the seed file (roles are never taken from client metadata).
+- [ ] Sprint 1: `src/lib/i18n.ts` skeleton (en/ur dictionary, `useT()` hook, `dir="rtl"` for Urdu) and a language toggle component in `src/components/ui/`
+- [ ] Sprint 3: `/api/problem-voice` Gemini route also returns road-cut hints (kind + place) when the driver describes one
+- [ ] Sprint 4: stretch, Urdu "which bus?" question using route data
+- [ ] Verify seed coordinates against a real map; credit Think Transportation in the pitch
+- [ ] Pitch: use the updated 3-minute demo script in `docs/FEATURES-v1.1.md`, close on the dig-permit platform slide
+
+---
+## Status (24 Dec, late night)
+- Supabase project `safar-saathi` (ref `dqgxowqslrsepgberibe`, ap-south-1) is created. `0001_init.sql`, `0002_lock_internal_helpers.sql` and the seed are APPLIED.
+- Still to do: create demo users in Auth and set roles (snippet at bottom of `supabase/seed.sql`), Vercel deploy, share keys with teammates privately, end-to-end test of the RPCs with real users.
+
+## Update (24 Dec night)
+DONE: Supabase project + migrations 0001-0003 applied, demo users + roles, backend tested end to end, login + role redirect, `api.ts`, `useProfile`, `i18n.ts`, `LanguageToggle`.
+NEXT (me + Claude): Vercel deploy, Gemini voice route, then help Hunain/Abdullah where they are behind (take screens off their list in this file when you do).
