@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { Bus as BusIcon, CheckCircle2, MapPin, Mic, QrCode, ScanLine, TriangleAlert } from "lucide-react";
+import { Bus as BusIcon, CheckCircle2, MapPin, QrCode, ScanLine, TriangleAlert } from "lucide-react";
 import {
   addCashRider, adjustLadiesCount, agentTopUp, boardTrip, listBuses, markBusFull, myEarnings, onTableChange, quoteFare, removeRider, reportPassenger, reportProblem, reportRoadCut, resolveQr, signOut,
   updateBusStop, updateLocation,
@@ -11,7 +11,8 @@ import { supabase } from "@/lib/supabase/client";
 import { useRequireRole } from "@/lib/useProfile";
 import { useT } from "@/lib/i18n";
 import type { Bus, Earnings, FareQuote, PassengerLookup, RoadKind, Stop } from "@/lib/supabase/types";
-import type { PassengerReportCategory } from "@/lib/api";
+import type { PassengerReportCategory, VoiceResult } from "@/lib/api";
+import VoiceButton from "./_components/VoiceButton";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 
 const QrScanner = dynamic(() => import("@/components/ui/QrScanner"), { ssr: false });
@@ -48,6 +49,12 @@ export default function CrewPage() {
 
   const bus = buses.find((b) => b.id === busId);
   const say = (ok: boolean, text: string) => setMsg({ ok, text });
+  const [fromVoice, setFromVoice] = useState(false);
+  const [voiceRoad, setVoiceRoad] = useState<VoiceResult["roadCut"]>(null);
+  function onVoice(r: VoiceResult) {
+    setProblem(r.text); if ((TAGS as readonly string[]).includes(r.tag)) setTag(r.tag);
+    setFromVoice(true); setVoiceRoad(r.roadCut); say(true, `${t("voiceHeard")}: ${r.text}`);
+  }
   const run = async (fn: () => Promise<unknown>, okText?: string) => {
     try { await fn(); if (okText) say(true, okText); } catch (e) { say(false, (e as Error).message); }
   };
@@ -313,11 +320,15 @@ export default function CrewPage() {
               ))}
             </div>
             <div className="mb-2 flex gap-2">
-              <textarea className={`${sel} flex-1`} rows={2} placeholder={t("problemText")} value={problem} onChange={(e) => setProblem(e.target.value)} />
-              <button className="grid w-11 place-items-center rounded-lg bg-surface-container-high" aria-label="voice"><Mic className="size-5" /></button>
+              <textarea className={`${sel} flex-1`} rows={2} placeholder={t("problemText")} value={problem} onChange={(e) => { setProblem(e.target.value); setFromVoice(false); }} />
+              <VoiceButton onResult={onVoice} onError={(m) => say(false, m)} />
             </div>
             <button className="w-full rounded-lg bg-warning py-2.5 font-semibold text-on-warning" disabled={!problem.trim()}
-              onClick={() => run(async () => { await reportProblem(bus.id, problem.trim(), tag); setProblem(""); }, t("sent"))}>{t("sendProblem")}</button>
+              onClick={() => run(async () => {
+                await reportProblem(bus.id, problem.trim(), tag, fromVoice ? "voice" : "text");
+                if (voiceRoad && bus.lat != null && bus.lng != null) await reportRoadCut({ kind: voiceRoad.kind, lat: bus.lat, lng: bus.lng, note: voiceRoad.place || problem.trim(), routeId: bus.route_id });
+                setProblem(""); setFromVoice(false); setVoiceRoad(null);
+              }, t("sent"))}>{t("sendProblem")}</button>
           </section>
 
           {/* 6. Road cut */}

@@ -67,6 +67,7 @@ const dict = {
     planWait: "Next bus in about", planWaitLive: "Next bus (live) in", planWalk: "Walk", planChangeAt: "Change buses at", planWalkToStop: "Walk to", planLiveNote: "Live data used for", planTyp: "Waiting time is typical where no live bus is known.", planTickets: "Each bus is a separate ticket.",
     // crew earnings (answer to "why would the crew want this app")
     earnedToday: "Earned today", fromBoardings: "From boardings", fromTopups: "From top-ups", crewEarningsNote: "Paid by the operator: 3% of every digital fare on your bus (driver 1%), plus commission on points you load.",
+    voiceHeard: "Heard (check, then send)",
     noHistory: "Nothing yet", fare: "Fare", bonus: "Bonus", topup: "Top-up", rateDestination: "How safe is your stop?", saved: "Saved", yourQr: "Show this to the conductor", yourCode: "Your code (backup)",
     // redesigned passenger UI
     navHome: "Home", navQr: "My QR", navTrip: "Trip", navWallet: "Wallet", navSafety: "Safety",
@@ -147,6 +148,7 @@ const dict = {
     planDirect: "سیدھا", planFastest: "سب سے تیز", planFewest: "کم سے کم تبدیلی", planCheapest: "سب سے سستا", planChanges: "تبدیلیاں", planChange: "تبدیلی", planTotal: "کل", planArrive: "تقریباً پہنچیں گے", planTake: "بس لیں", planFromTo: "سے", planTo2: "تک", planStopsWord: "اسٹاپ",
     planWait: "اگلی بس تقریباً", planWaitLive: "اگلی بس (لائیو)", planWalk: "پیدل چلیں", planChangeAt: "بس بدلیں", planWalkToStop: "پیدل جائیں", planLiveNote: "لائیو ڈیٹا استعمال ہوا", planTyp: "جہاں لائیو بس معلوم نہیں وہاں عام انتظار کا وقت لیا گیا ہے۔", planTickets: "ہر بس کا الگ ٹکٹ ہے۔",
     earnedToday: "آج کی کمائی", fromBoardings: "سواریوں سے", fromTopups: "ٹاپ اپ سے", crewEarningsNote: "آپریٹر کی طرف سے ادائیگی: آپ کی بس کے ہر ڈیجیٹل کرایے کا 3% (ڈرائیور کا 1%)، اور آپ کے ڈالے گئے پوائنٹس پر کمیشن۔",
+    voiceHeard: "سنا گیا (دیکھ لیں، پھر بھیجیں)",
     noHistory: "ابھی کچھ نہیں", fare: "کرایہ", bonus: "بونس", topup: "ٹاپ اپ", rateDestination: "آپ کا اسٹاپ کتنا محفوظ ہے؟", saved: "محفوظ ہو گیا", yourQr: "یہ کنڈکٹر کو دکھائیں", yourCode: "آپ کا کوڈ (بیک اپ)",
     navHome: "ہوم", navQr: "میرا کیو آر", navTrip: "سفر", navWallet: "والیٹ", navSafety: "حفاظت",
     goodMorning: "صبح بخیر", goodAfternoon: "سہ پہر بخیر", goodEvening: "شام بخیر",
